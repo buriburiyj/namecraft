@@ -1,16 +1,16 @@
 {
   "base": "https://yjun-namecraft.pages.dev/",
-  "when": "2026-12-21 21:51:39",
-  "passed": 65,
+  "when": "2026-12-21 21:52:44",
+  "passed": 66,
   "failed": 0,
   "cleanup": [
     {
-      "key": "sub:namecraft.qa+1797857463@example.com",
+      "key": "sub:namecraft.qa+1797857526@example.com",
       "delete_status": 200,
       "success": true
     },
     {
-      "key": "sponsor:sp_mxx9xczq_6ea23c0e2c",
+      "key": "sponsor:sp_mxx9yqtk_ddc252ffd8",
       "delete_status": 200,
       "success": true
     }
@@ -69,7 +69,7 @@
     {
       "name": "desktop: POST /api/generate returns 200",
       "ok": true,
-      "extra": "(200, \"{'ok': True, 'names': [{'name': '뇌구', 'meaning': '뇌절의 줄임말', 'tags': ['병맛', '짧음']}, {'name': '망나', 'meaning': '망한 나의 줄임말', 'tags': ['망한', '짧음']}, {'name': '븅신', 'meaning': '병맛을 연상시키는 이름', 'tags': ['병맛'\")"
+      "extra": "(200, \"{'ok': True, 'names': [{'name': '노노', 'meaning': '재미있는 발음', 'tags': ['재미', '놀람']}, {'name': '뇌구', 'meaning': '뇌절의 단축형', 'tags': ['뇌절', '유머']}, {'name': '망망', 'meaning': '망하는 느낌의 반복', 'tags': ['망함', '재\")"
     },
     {
       "name": "desktop: API returned 8-10 names",
@@ -89,17 +89,22 @@
     {
       "name": "desktop: every card has YouTube / GitHub / .com check links",
       "ok": true,
-      "extra": "['https://www.youtube.com/results?search_query=%EB%87%8C%EA%B5%AC', 'https://github.com/search?q=%EB%87%8C%EA%B5%AC&type=repositories', 'https://www.namecheap.com/domains/registration/results/?domain=%EB%87%8C%EA%B5%AC']"
+      "extra": "['https://www.youtube.com/results?search_query=%EB%85%B8%EB%85%B8', 'https://github.com/search?q=%EB%85%B8%EB%85%B8&type=repositories', 'https://www.namecheap.com/domains/registration/results/?domain=%EB%85%B8%EB%85%B8']"
     },
     {
       "name": "desktop: names unique",
       "ok": true,
-      "extra": "['뇌구', '망나', '븅신', '븅딱', '븅지', '븅탱', '븅또', '븅또리', '븅또또', '븅또리리']"
+      "extra": "['노노', '뇌구', '망망', '멍멍', '별별', '뇌니', '망망이', '노긔', '별나', '뇌굴']"
     },
     {
       "name": "desktop: excluded word '테스트' not found in any name/meaning",
       "ok": true,
       "extra": "[]"
+    },
+    {
+      "name": "desktop: no profanity/slurs in generated names",
+      "ok": true,
+      "extra": "['노노', '뇌구', '망망', '멍멍', '별별', '뇌니', '망망이', '노긔', '별나', '뇌굴']"
     },
     {
       "name": "desktop: Korean-only language request respected",
@@ -119,7 +124,7 @@
     {
       "name": "desktop: API names match rendered cards",
       "ok": true,
-      "extra": "['뇌구', '망나', '븅신', '븅딱', '븅지', '븅탱', '븅또', '븅또리', '븅또또', '븅또리리']"
+      "extra": "['노노', '뇌구', '망망', '멍멍', '별별', '뇌니', '망망이', '노긔', '별나', '뇌굴']"
     },
     {
       "name": "desktop: no horizontal overflow (results)",
@@ -129,7 +134,7 @@
     {
       "name": "desktop: one-click copy puts name in clipboard",
       "ok": true,
-      "extra": "('뇌구', '뇌구')"
+      "extra": "('노노', '노노')"
     },
     {
       "name": "desktop: copy button shows '복사됨' feedback",
@@ -144,32 +149,32 @@
     {
       "name": "desktop: copy-all copies every name line",
       "ok": true,
-      "extra": "뇌구\n망나\n븅신\n븅딱\n븅지\n븅탱\n븅또\n븅또리\n븅또또\n븅또리리"
+      "extra": "노노\n뇌구\n망망\n멍멍\n별별\n뇌니\n망망이\n노긔\n별나\n뇌굴"
     },
     {
       "name": "desktop: share text includes names + site link",
       "ok": true,
-      "extra": "✦ NameCraft가 지어준 이름 (10)\n\n1. 뇌구 — 뇌절의 줄임말\n2. 망나 — 망한 나의 줄임말\n3. 븅신 — 병맛을 연상시키는 이름\n4. 븅딱 — 병맛을 연상시키는 이름\n5. 븅지 — 병맛을 연상시키는 이름\n6. 븅탱 — 병맛을 연상시키는 이름\n7. 븅또 — 병맛을 연상시키"
+      "extra": "✦ NameCraft가 지어준 이름 (10)\n\n1. 노노 — 재미있는 발음\n2. 뇌구 — 뇌절의 단축형\n3. 망망 — 망하는 느낌의 반복\n4. 멍멍 — 멍청한 느낌의 반복\n5. 별별 — 별나다는 느낌의 반복\n6. 뇌니 — 뇌절의 애칭형\n7. 망망이 — 망하는 느낌의 애칭형\n8. 노긔 —"
     },
     {
       "name": "desktop: favorite saves to localStorage + count",
       "ok": true,
-      "extra": "{'pressed': 'true', 'count': '1', 'stored': [{'name': '뇌구', 'meaning': '뇌절의 줄임말', 'tags': ['병맛', '짧음'], 'ts': 1797857473999}], 'cardFav': True}"
+      "extra": "{'pressed': 'true', 'count': '1', 'stored': [{'name': '노노', 'meaning': '재미있는 발음', 'tags': ['재미', '놀람'], 'ts': 1797857538197}], 'cardFav': True}"
     },
     {
       "name": "desktop: favorites persist across reload",
       "ok": true,
-      "extra": "{'count': '1', 'stored': [{'name': '뇌구', 'meaning': '뇌절의 줄임말', 'tags': ['병맛', '짧음'], 'ts': 1797857473999}]}"
+      "extra": "{'count': '1', 'stored': [{'name': '노노', 'meaning': '재미있는 발음', 'tags': ['재미', '놀람'], 'ts': 1797857538197}]}"
     },
     {
       "name": "desktop: favorites modal lists saved name",
       "ok": true,
-      "extra": "{'visible': True, 'items': ['뇌구']}"
+      "extra": "{'visible': True, 'items': ['노노']}"
     },
     {
       "name": "desktop: favorite copy works",
       "ok": true,
-      "extra": "뇌구"
+      "extra": "노노"
     },
     {
       "name": "desktop: favorite remove empties list + count",
@@ -199,12 +204,12 @@
     {
       "name": "desktop: subscribe succeeds + message",
       "ok": true,
-      "extra": "(200, {'ok': True, 'subscribed': True, 'duplicate': False, 'email': 'namecraft.qa+1797857463@example.com', 'total_subscribers': 1})"
+      "extra": "(200, {'ok': True, 'subscribed': True, 'duplicate': False, 'email': 'namecraft.qa+1797857526@example.com', 'total_subscribers': 1})"
     },
     {
       "name": "desktop: duplicate subscribe deduped",
       "ok": true,
-      "extra": "{'ok': True, 'subscribed': True, 'duplicate': True, 'email': 'namecraft.qa+1797857463@example.com', 'total_subscribers': 1}"
+      "extra": "{'ok': True, 'subscribed': True, 'duplicate': True, 'email': 'namecraft.qa+1797857526@example.com', 'total_subscribers': 1}"
     },
     {
       "name": "desktop: subscribe shows ok message in UI",
@@ -219,7 +224,7 @@
     {
       "name": "desktop: sponsor inquiry submits + UI ok",
       "ok": true,
-      "extra": "(200, {'ok': True, 'received': True, 'id': 'sp_mxx9xczq_6ea23c0e2c', 'mailto': 'buriburiyejun@gmail.com'}, '문의가 접수됐어요. 남겨 주신 이메일로 답장드릴게요.')"
+      "extra": "(200, {'ok': True, 'received': True, 'id': 'sp_mxx9yqtk_ddc252ffd8', 'mailto': 'buriburiyejun@gmail.com'}, '문의가 접수됐어요. 남겨 주신 이메일로 답장드릴게요.')"
     },
     {
       "name": "desktop: sponsor form resets after submit",
@@ -304,12 +309,12 @@
     {
       "name": "mobile: tap favorite saves + updates count",
       "ok": true,
-      "extra": "냥파이"
+      "extra": "냥픽"
     },
     {
       "name": "mobile: tap copy copies the name",
       "ok": true,
-      "extra": "('냥파이', '냥파이')"
+      "extra": "('냥픽', '냥픽')"
     },
     {
       "name": "mobile: favorites modal opens + fits viewport",
@@ -339,7 +344,7 @@
     {
       "name": "KV cleanup: all test keys deleted (sub + sponsor)",
       "ok": true,
-      "extra": "{'cleanup': [{'key': 'sub:namecraft.qa+1797857463@example.com', 'delete_status': 200, 'success': True}, {'key': 'sponsor:sp_mxx9xczq_6ea23c0e2c', 'delete_status': 200, 'success': True}], 'left': []}"
+      "extra": "{'cleanup': [{'key': 'sub:namecraft.qa+1797857526@example.com', 'delete_status': 200, 'success': True}, {'key': 'sponsor:sp_mxx9yqtk_ddc252ffd8', 'delete_status': 200, 'success': True}], 'left': []}"
     }
   ]
 }
