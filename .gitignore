@@ -1,0 +1,5 @@
+.wrangler/
+node_modules/
+.DS_Store
+shots_local/
+scripts/__pycache__/

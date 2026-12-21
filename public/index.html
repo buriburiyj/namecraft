@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NameCraft — 원하는 스타일로 딱 맞는 이름을 지어주는 AI 네이밍 스튜디오</title>
+<meta name="description" content="앱·유튜브 채널·게임 닉네임·GitHub 프로젝트·팀·캐릭터 이름을 스타일과 글자수에 딱 맞게 10개씩 뽑아 주는 무료 AI 네이밍 스튜디오. 로그인·결제 없이 바로 사용.">
+<meta name="keywords" content="이름 짓기, 네이밍, AI 네이밍, 닉네임 생성기, 채널명 추천, 앱 이름, 프로젝트 이름, NameCraft">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#070a16">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://yjun-namecraft.pages.dev/">
+<link rel="alternate" hreflang="ko" href="https://yjun-namecraft.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://yjun-namecraft.pages.dev/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://yjun-namecraft.pages.dev/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NameCraft">
+<meta property="og:title" content="NameCraft — 원하는 스타일로 딱 맞는 이름을 지어주는 AI 네이밍 스튜디오">
+<meta property="og:description" content="앱·채널·게임 닉네임·GitHub·팀·캐릭터까지. 스타일과 글자수만 고르면 1회 10개 이름을 무료로 뽑아 드려요.">
+<meta property="og:url" content="https://yjun-namecraft.pages.dev/">
+<meta property="og:image" content="https://yjun-namecraft.pages.dev/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NameCraft — 원하는 스타일로 딱 맞는 이름">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NameCraft — 원하는 스타일로 딱 맞는 이름을 지어주는 AI 네이밍 스튜디오">
+<meta name="twitter:description" content="스타일과 글자수만 고르면 1회 10개. 무료, 로그인 없이 바로.">
+<meta name="twitter:image" content="https://yjun-namecraft.pages.dev/og-image.png">
+<meta name="twitter:image:alt" content="NameCraft — 원하는 스타일로 딱 맞는 이름">
+
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NameCraft">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "NameCraft",
+  "url": "https://yjun-namecraft.pages.dev/",
+  "description": "앱·유튜브 채널·게임 닉네임·GitHub 프로젝트·팀·캐릭터 이름을 원하는 스타일과 글자수에 맞게 지어 주는 무료 AI 네이밍 스튜디오.",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any",
+  "inLanguage": ["ko", "en"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "author": { "@type": "Person", "name": "최예준" }
+}
+</script>
+
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
+
+<a class="skip-link" href="#studio" data-i18n="skip_link">본문으로 건너뛰기</a>
+
+<div id="app">
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <button id="brandHome" class="brand" type="button" aria-label="NameCraft home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-name">Name<b>Craft</b></span>
+      </button>
+      <div class="top-actions">
+        <a class="yt-chip" href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener" data-i18n="yt_cta">▶ Yjun Lab</a>
+        <button id="favOpen" class="icon-btn fav-open" type="button" data-i18n-aria="fav_title" aria-label="찜 보관함">
+          <span aria-hidden="true">★</span><span id="favCount" class="fav-count">0</span>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" data-i18n-aria="theme_label" aria-label="테마 전환"><span id="themeIcon" aria-hidden="true">☀️</span></button>
+        <div class="lang-switch" role="group" aria-label="language" data-i18n-aria="lang_label">
+          <button type="button" data-lang="ko">KO</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="hero-badge" data-i18n="hero_badge">무료 · 로그인 없음 · 설치 없음</span>
+      <h1 class="hero-title">
+        <span data-i18n="hero_title_1">원하는 스타일로 딱 맞는</span><br>
+        <span class="grad" data-i18n="hero_title_2">이름을 지어 드려요</span>
+      </h1>
+      <p class="hero-sub" data-i18n="hero_sub">앱·채널·게임·GitHub·팀·캐릭터까지. 스타일과 글자수만 고르면 1회 10개를 뽑아 드려요.</p>
+      <div class="hero-stats" aria-hidden="true">
+        <span data-i18n="stat_1">⚡ 1회 10개</span>
+        <span data-i18n="stat_2">🎨 6가지 스타일</span>
+        <span data-i18n="stat_3">★ 찜 보관함</span>
+      </div>
+      <div class="examples">
+        <span class="examples-label" data-i18n="ex_label">예시로 바로 해보기</span>
+        <div class="examples-chips">
+          <button type="button" class="example-chip" data-ex="ex1" data-i18n="ex1">🐱 고양이 사진 앱</button>
+          <button type="button" class="example-chip" data-ex="ex2" data-i18n="ex2">🌙 새벽 감성 유튜브</button>
+          <button type="button" class="example-chip" data-ex="ex3" data-i18n="ex3">🎮 밈 게임 닉네임</button>
+          <button type="button" class="example-chip" data-ex="ex4" data-i18n="ex4">💻 coffee GitHub 프로젝트</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="studio" class="panel studio" aria-labelledby="studioTitle">
+      <h2 id="studioTitle" class="sr-only" data-i18n="studio_title">네이밍 스튜디오</h2>
+      <form id="studioForm" novalidate>
+        <fieldset class="field">
+          <legend class="field-legend"><span class="num">1</span><span data-i18n="sec_target">무엇의 이름인가요?</span></legend>
+          <div class="cat-grid" id="catGroup" role="radiogroup" data-i18n-aria="sec_target">
+            <button type="button" class="cat-btn" data-cat="app" role="radio" aria-checked="true"><span class="cat-emoji" aria-hidden="true">📱</span><span data-i18n="cat_app">서비스·앱</span></button>
+            <button type="button" class="cat-btn" data-cat="youtube" role="radio" aria-checked="false"><span class="cat-emoji" aria-hidden="true">▶️</span><span data-i18n="cat_youtube">유튜브·채널</span></button>
+            <button type="button" class="cat-btn" data-cat="game" role="radio" aria-checked="false"><span class="cat-emoji" aria-hidden="true">🎮</span><span data-i18n="cat_game">게임 닉네임</span></button>
+            <button type="button" class="cat-btn" data-cat="github" role="radio" aria-checked="false"><span class="cat-emoji" aria-hidden="true">💻</span><span data-i18n="cat_github">GitHub·프로젝트</span></button>
+            <button type="button" class="cat-btn" data-cat="team" role="radio" aria-checked="false"><span class="cat-emoji" aria-hidden="true">🤝</span><span data-i18n="cat_team">팀·동아리</span></button>
+            <button type="button" class="cat-btn" data-cat="free" role="radio" aria-checked="false"><span class="cat-emoji" aria-hidden="true">✨</span><span data-i18n="cat_free">자유 주제</span></button>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="field-legend"><span class="num">2</span><span data-i18n="sec_style">스타일</span> <small data-i18n="style_optional">(여러 개 가능)</small></legend>
+          <div class="style-chips" id="styleGroup">
+            <button type="button" class="chip-btn" data-style="short-en" aria-pressed="false"><span aria-hidden="true">🔤</span><span data-i18n="st_short_en">3~4글자 영어</span></button>
+            <button type="button" class="chip-btn" data-style="emotional-ko" aria-pressed="false"><span aria-hidden="true">🌿</span><span data-i18n="st_emotional_ko">감성 한국어</span></button>
+            <button type="button" class="chip-btn" data-style="meme-1020" aria-pressed="false"><span aria-hidden="true">😂</span><span data-i18n="st_meme">1020 밈·병맛</span></button>
+            <button type="button" class="chip-btn" data-style="pro-tech" aria-pressed="false"><span aria-hidden="true">🛠️</span><span data-i18n="st_pro">프로페셔널·테크</span></button>
+            <button type="button" class="chip-btn" data-style="compound" aria-pressed="false"><span aria-hidden="true">🧩</span><span data-i18n="st_compound">두 단어 합성</span></button>
+            <button type="button" class="chip-btn" data-style="fantasy-cyber" aria-pressed="false"><span aria-hidden="true">🌌</span><span data-i18n="st_fantasy">판타지·사이버</span></button>
+          </div>
+          <p class="field-hint" data-i18n="style_hint">여러 개 고르면 골고루 섞어요. 아무것도 안 고르면 언어에 맞게 자동으로 골라요.</p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="field-legend"><span class="num">3</span><span data-i18n="sec_options">세부 설정</span></legend>
+          <div class="opt-grid">
+            <div class="opt-block">
+              <span class="opt-label" id="lenLabel" data-i18n="opt_length">글자수</span>
+              <div class="seg" id="lenGroup" role="group" data-i18n-aria="opt_length">
+                <button type="button" data-len="short" aria-pressed="false" data-i18n="len_short">짧음</button>
+                <button type="button" data-len="medium" aria-pressed="true" data-i18n="len_medium">보통</button>
+                <button type="button" data-len="long" aria-pressed="false" data-i18n="len_long">김</button>
+              </div>
+              <p class="field-hint" id="lenHint"></p>
+            </div>
+            <div class="opt-block">
+              <span class="opt-label" data-i18n="opt_lang">언어</span>
+              <div class="seg" id="langGroup" role="group" data-i18n-aria="opt_lang">
+                <button type="button" data-langmode="en" aria-pressed="false" data-i18n="lang_en">영어</button>
+                <button type="button" data-langmode="ko" aria-pressed="false" data-i18n="lang_ko">한국어</button>
+                <button type="button" data-langmode="mixed" aria-pressed="true" data-i18n="lang_mixed">혼합</button>
+              </div>
+            </div>
+            <label class="opt-block">
+              <span class="opt-label" for="kwInput" data-i18n="opt_keywords">키워드·분위기</span>
+              <input id="kwInput" type="text" maxlength="60" autocomplete="off" data-i18n-ph="kw_ph" placeholder="예: 고양이, 새벽 감성, coffee">
+            </label>
+            <label class="opt-block">
+              <span class="opt-label" for="exInput" data-i18n="opt_exclude">제외할 단어</span>
+              <input id="exInput" type="text" maxlength="60" autocomplete="off" data-i18n-ph="ex_ph" placeholder="예: shop, 코딩">
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="submit-row">
+          <button id="genBtn" class="btn btn-primary btn-lg" type="submit"><span id="genBtnText" data-i18n="gen_btn">✨ 이름 10개 뽑기</span></button>
+          <button id="resetBtn" class="btn btn-ghost" type="button" data-i18n="reset_btn">초기화</button>
+        </div>
+        <p class="privacy-note" data-i18n="privacy_note">로그인·결제 없음 · 입력한 내용은 이름을 짓는 데에만 쓰여요.</p>
+      </form>
+    </section>
+
+    <section id="resultsSection" class="results" aria-labelledby="resTitle" hidden>
+      <div class="results-head">
+        <div class="results-title-wrap">
+          <h2 id="resTitle" data-i18n="res_title">추천 이름</h2>
+          <p id="resultMeta" class="result-meta"></p>
+        </div>
+        <div class="results-actions">
+          <span id="engineBadge" class="engine-badge" hidden></span>
+          <button id="copyAllBtn" class="btn btn-ghost btn-sm" type="button" hidden data-i18n="copy_all">전체 복사</button>
+          <button id="shareCopyBtn" class="btn btn-secondary btn-sm" type="button" hidden data-i18n="share_copy">공유 텍스트 복사</button>
+        </div>
+      </div>
+
+      <div id="resultsLoading" class="results-loading" hidden>
+        <p class="loading-title"><span class="spinner" aria-hidden="true"></span><span data-i18n="gen_loading">이름을 짓고 있어요…</span></p>
+        <p class="loading-sub" data-i18n="gen_loading_sub">AI가 스타일과 글자수에 맞춰 고르는 중이에요.</p>
+        <div class="results-grid" aria-hidden="true">
+          <div class="name-card skeleton"></div><div class="name-card skeleton"></div>
+          <div class="name-card skeleton"></div><div class="name-card skeleton"></div>
+        </div>
+      </div>
+
+      <div id="resultsError" class="results-error" role="alert" hidden>
+        <p id="resultsErrorText" data-i18n="gen_error">이름을 가져오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+        <button id="retryBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="retry">다시 시도</button>
+      </div>
+
+      <div id="resultsGrid" class="results-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="panel sub-panel">
+      <div class="sub-copy">
+        <h2 data-i18n="sub_title">새 스타일·기능이 나오면 한 줄로 알려드려요</h2>
+        <p data-i18n="sub_desc">이메일 주소만 남겨 주세요. 업데이트 소식 때만 보내요.</p>
+      </div>
+      <form id="subForm" class="sub-form" novalidate>
+        <input id="subEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" data-i18n-ph="sub_ph" placeholder="이메일 주소" aria-label="email">
+        <button id="subBtn" class="btn btn-primary" type="submit" data-i18n="sub_btn">구독</button>
+      </form>
+      <p id="subMsg" class="form-msg" role="status"></p>
+    </section>
+
+    <section class="sponsor-banner">
+      <div class="sponsor-copy">
+        <strong data-i18n="sponsor_banner_title">이 자리에 당신의 브랜드를</strong>
+        <span data-i18n="sponsor_banner_desc">NameCraft 방문자에게 브랜드·서비스를 노출해 보세요.</span>
+      </div>
+      <button id="sponsorOpen" class="btn btn-secondary btn-sm" type="button" data-i18n="sponsor_banner_btn">스폰서 문의</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <nav class="cross-promo" aria-label="Yjun Lab의 다른 서비스" data-i18n-aria="cross_more">
+        <span class="cross-promo-label" data-i18n="cross_more">Yjun Lab의 다른 서비스</span>
+        <div class="cross-promo-chips">
+          <a class="cross-chip" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai</a>
+          <a class="cross-chip" href="https://yjun-free-stack.pages.dev/" target="_blank" rel="noopener">free-stack</a>
+          <a class="cross-chip" href="https://yjun-safekit.pages.dev/" target="_blank" rel="noopener">SafeKit</a>
+          <a class="cross-chip" href="https://yjun-play.pages.dev/" target="_blank" rel="noopener">Yjun Play</a>
+          <a class="cross-chip" href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener">▶ Yjun Lab</a>
+        </div>
+      </nav>
+      <div class="foot-links">
+        <a href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener" data-i18n="yt_cta">▶ Yjun Lab</a>
+        <button id="sponsorOpen2" class="btn btn-ghost btn-sm" type="button" data-i18n="sp_source_open">스폰서·광고 문의</button>
+      </div>
+      <p class="foot-note"><span data-i18n="foot_note">NameCraft · 원하는 스타일로 딱 맞는 이름을 짓는 무료 네이밍 스튜디오</span><br><span data-i18n="foot_made">만든 사람: 최예준 · 문의 buriburiyejun@gmail.com</span><br><span data-i18n="foot_disclaimer">이름의 상표권·도메인 취득 가능 여부는 직접 확인해 주세요.</span></p>
+    </div>
+  </footer>
+</div>
+
+<!-- favorites modal -->
+<div id="favOverlay" class="overlay" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="favTitle">
+    <button id="favClose" class="icon-btn modal-close" type="button" aria-label="close">✕</button>
+    <h2 id="favTitle" data-i18n="fav_title">찜 보관함</h2>
+    <p class="modal-desc" data-i18n="fav_desc">마음에 든 이름은 이 브라우저에 저장돼요.</p>
+    <div id="favList" class="fav-list"></div>
+    <div class="fav-actions">
+      <button id="favCopyAll" class="btn btn-secondary btn-sm" type="button" data-i18n="fav_copy_all">전체 복사</button>
+      <button id="favClear" class="btn btn-ghost btn-sm" type="button" data-i18n="fav_clear">비우기</button>
+    </div>
+  </div>
+</div>
+
+<!-- sponsor modal -->
+<div id="sponsorOverlay" class="overlay" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+    <button id="sponsorClose" class="icon-btn modal-close" type="button" aria-label="close">✕</button>
+    <h2 id="spTitle" data-i18n="sp_title">스폰서·광고 문의</h2>
+    <p id="spDesc" class="modal-desc" data-i18n="sp_desc">NameCraft에 브랜드 노출을 제안하고 싶다면 아래 양식을 보내 주세요. 같은 내용이 buriburiyejun@gmail.com으로도 전달됩니다.</p>
+    <form id="spForm" class="sp-form" novalidate>
+      <label><span data-i18n="sp_company">회사·브랜드명</span><input id="spCompany" maxlength="120" required></label>
+      <label><span data-i18n="sp_email">회신 이메일</span><input id="spEmail" type="email" maxlength="120" required></label>
+      <label><span data-i18n="sp_area">희망 영역</span>
+        <select id="spArea">
+          <option value="slot" data-i18n="sp_area_slot">카테고리 스폰서</option>
+          <option value="plan" data-i18n="sp_area_plan">기능 제안·제휴</option>
+          <option value="other" data-i18n="sp_area_other">기타 제안</option>
+        </select>
+      </label>
+      <label><span data-i18n="sp_message">문의 내용</span><textarea id="spMessage" rows="3" maxlength="1500" required></textarea></label>
+      <button id="spSubmit" class="btn btn-primary" type="submit" data-i18n="sp_submit">문의 보내기</button>
+    </form>
+    <p id="spMsg" class="form-msg" role="status"></p>
+    <a id="spMailto" class="mailto-link" href="mailto:buriburiyejun@gmail.com" data-i18n="sp_mailto">또는 buriburiyejun@gmail.com으로 메일 보내기</a>
+  </div>
+</div>
+
+<!-- PWA install banner -->
+<div id="pwaBanner" class="pwa-banner" hidden>
+  <span class="pwa-text" data-i18n="pwa_text">NameCraft를 앱처럼 빠르게 열기</span>
+  <button id="pwaAction" class="btn btn-primary btn-sm" type="button">📲 앱으로 설치</button>
+  <button id="pwaClose" class="icon-btn" type="button" aria-label="close">✕</button>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="/assets/i18n.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

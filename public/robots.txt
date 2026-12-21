@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yjun-namecraft.pages.dev/sitemap.xml
