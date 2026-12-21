@@ -1,0 +1,345 @@
+{
+  "base": "https://yjun-namecraft.pages.dev/",
+  "when": "2026-12-21 21:50:23",
+  "passed": 64,
+  "failed": 1,
+  "cleanup": [
+    {
+      "key": "sub:namecraft.qa+1797857374@example.com",
+      "delete_status": 200,
+      "success": true
+    },
+    {
+      "key": "sponsor:sp_mxx9vo7h_ce7f074595",
+      "delete_status": 200,
+      "success": true
+    }
+  ],
+  "results": [
+    {
+      "name": "desktop: page HTTP 200",
+      "ok": true,
+      "extra": "200"
+    },
+    {
+      "name": "desktop: title contains NameCraft",
+      "ok": true,
+      "extra": "NameCraft — 원하는 스타일로 딱 맞는 이름을 지어주는 AI 네이밍 스튜디오"
+    },
+    {
+      "name": "desktop: SEO meta complete",
+      "ok": true,
+      "extra": "{'desc': '앱·유튜브 채널·게임 닉네임·GitHub 프로젝트·팀·캐릭터 이름을 스타일과 글자수에 딱 맞게 10개씩 뽑아 주는 무료 AI 네이밍 스튜디오. 로그인·결제 없이 바로 사용.', 'canonical': 'https://yjun-namecraft.pages.dev/', 'ogImg': 'https://yjun-namecraft.pages.dev/og-image.png', 'twitter': 'summary_large_image', 'manifest': 'https://yjun-namecraft.pages.dev/manifest.webmanifest', 'ld': True}"
+    },
+    {
+      "name": "desktop: 6 categories / 6 styles / 3 lengths / 3 languages",
+      "ok": true,
+      "extra": "{'cats': 6, 'chips': 6, 'lens': 3, 'langs': 3, 'promo': ['https://yjun-free-ai.pages.dev/', 'https://yjun-free-stack.pages.dev/', 'https://yjun-safekit.pages.dev/', 'https://yjun-play.pages.dev/', 'https://www.youtube.com/@yjunlab_official'], 'h1': '원하는 스타일로 딱 맞는\\n이름을 지어 드려요'}"
+    },
+    {
+      "name": "desktop: cross-promo chips (free-ai, free-stack, SafeKit, Yjun Play, Yjun Lab)",
+      "ok": true,
+      "extra": "['https://yjun-free-ai.pages.dev/', 'https://yjun-free-stack.pages.dev/', 'https://yjun-safekit.pages.dev/', 'https://yjun-play.pages.dev/', 'https://www.youtube.com/@yjunlab_official']"
+    },
+    {
+      "name": "desktop: no horizontal overflow (initial)",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "desktop: dark/light theme toggle works",
+      "ok": true,
+      "extra": "('dark', 'light', 'dark')"
+    },
+    {
+      "name": "desktop: EN switch translates UI",
+      "ok": true,
+      "extra": "('en', 'A name that fits\\nthe style you want')"
+    },
+    {
+      "name": "desktop: KO switch restores Korean",
+      "ok": true,
+      "extra": "원하는 스타일로 딱 맞는\n이름을 지어 드려요"
+    },
+    {
+      "name": "desktop: form controls reflect selections",
+      "ok": true,
+      "extra": "{'cat': 'game', 'styles': ['short-en', 'meme-1020'], 'len': 'short', 'lang': 'ko'}"
+    },
+    {
+      "name": "desktop: POST /api/generate returns 200",
+      "ok": true,
+      "extra": "(200, \"{'ok': True, 'names': [{'name': '뇌구', 'meaning': '뇌절한 구석', 'tags': ['짧음', '병맛']}, {'name': '뇌파', 'meaning': '뇌절한 파도', 'tags': ['짧음', '미친']}, {'name': '노루', 'meaning': '뇌절한 노루', 'tags': ['짧음', '우습']}, \")"
+    },
+    {
+      "name": "desktop: API returned 8-10 names",
+      "ok": true,
+      "extra": "10"
+    },
+    {
+      "name": "desktop: 8+ result cards rendered",
+      "ok": true,
+      "extra": "10"
+    },
+    {
+      "name": "desktop: every card has name + meaning + tags",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "desktop: every card has YouTube / GitHub / .com check links",
+      "ok": true,
+      "extra": "['https://www.youtube.com/results?search_query=%EB%87%8C%EA%B5%AC', 'https://github.com/search?q=%EB%87%8C%EA%B5%AC&type=repositories', 'https://www.namecheap.com/domains/registration/results/?domain=%EB%87%8C%EA%B5%AC']"
+    },
+    {
+      "name": "desktop: names unique",
+      "ok": true,
+      "extra": "['뇌구', '뇌파', '노루', '뇌씨', '뇌골', '뇌비', '뇌짱', '뇌콩', '뇌리', '뇌짤']"
+    },
+    {
+      "name": "desktop: excluded word '테스트' not found in any name/meaning",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "desktop: Korean-only language request respected",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "desktop: engine badge visible and describes generator",
+      "ok": true,
+      "extra": "⚡ AI 생성 · Workers AI"
+    },
+    {
+      "name": "desktop: result meta shows category",
+      "ok": true,
+      "extra": "게임 닉네임 · 3~4글자 영어 · 1020 밈·병맛"
+    },
+    {
+      "name": "desktop: API names match rendered cards",
+      "ok": true,
+      "extra": "['뇌구', '뇌파', '노루', '뇌씨', '뇌골', '뇌비', '뇌짱', '뇌콩', '뇌리', '뇌짤']"
+    },
+    {
+      "name": "desktop: no horizontal overflow (results)",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "desktop: one-click copy puts name in clipboard",
+      "ok": true,
+      "extra": "('뇌구', '뇌구')"
+    },
+    {
+      "name": "desktop: copy button shows '복사됨' feedback",
+      "ok": true,
+      "extra": "✓ 복사됨"
+    },
+    {
+      "name": "desktop: toast appears after copy",
+      "ok": true,
+      "extra": "복사했어요!"
+    },
+    {
+      "name": "desktop: copy-all copies every name line",
+      "ok": true,
+      "extra": "뇌구\n뇌파\n노루\n뇌씨\n뇌골\n뇌비\n뇌짱\n뇌콩\n뇌리\n뇌짤"
+    },
+    {
+      "name": "desktop: share text includes names + site link",
+      "ok": true,
+      "extra": "✦ NameCraft가 지어준 이름 (10)\n\n1. 뇌구 — 뇌절한 구석\n2. 뇌파 — 뇌절한 파도\n3. 노루 — 뇌절한 노루\n4. 뇌씨 — 뇌절한 씨앗\n5. 뇌골 — 뇌절한 골목\n6. 뇌비 — 뇌절한 비\n7. 뇌짱 — 뇌절한 짱\n8. 뇌콩 — 뇌절한 콩\n9. 뇌리 — 뇌절한 리듬\n10"
+    },
+    {
+      "name": "desktop: favorite saves to localStorage + count",
+      "ok": true,
+      "extra": "{'pressed': 'true', 'count': '1', 'stored': [{'name': '뇌구', 'meaning': '뇌절한 구석', 'tags': ['짧음', '병맛'], 'ts': 1797857395586}], 'cardFav': True}"
+    },
+    {
+      "name": "desktop: favorites persist across reload",
+      "ok": true,
+      "extra": "{'count': '1', 'stored': [{'name': '뇌구', 'meaning': '뇌절한 구석', 'tags': ['짧음', '병맛'], 'ts': 1797857395586}]}"
+    },
+    {
+      "name": "desktop: favorites modal lists saved name",
+      "ok": true,
+      "extra": "{'visible': True, 'items': ['뇌구']}"
+    },
+    {
+      "name": "desktop: favorite copy works",
+      "ok": true,
+      "extra": "뇌구"
+    },
+    {
+      "name": "desktop: favorite remove empties list + count",
+      "ok": true,
+      "extra": "True"
+    },
+    {
+      "name": "desktop: favorites modal closes",
+      "ok": true,
+      "extra": "True"
+    },
+    {
+      "name": "desktop: example chip fills form and generates Korean emotional names",
+      "ok": true,
+      "extra": "({'cat': 'youtube', 'kw': '새벽 감성'}, 'ai')"
+    },
+    {
+      "name": "desktop: re-roll label updates after generation",
+      "ok": false,
+      "extra": "✨ 이름 10개 뽑기"
+    },
+    {
+      "name": "desktop: subscribe rejects invalid email",
+      "ok": true,
+      "extra": "이메일 주소를 확인해 주세요."
+    },
+    {
+      "name": "desktop: subscribe succeeds + message",
+      "ok": true,
+      "extra": "(200, {'ok': True, 'subscribed': True, 'duplicate': False, 'email': 'namecraft.qa+1797857374@example.com', 'total_subscribers': 1})"
+    },
+    {
+      "name": "desktop: duplicate subscribe deduped",
+      "ok": true,
+      "extra": "{'ok': True, 'subscribed': True, 'duplicate': True, 'email': 'namecraft.qa+1797857374@example.com', 'total_subscribers': 1}"
+    },
+    {
+      "name": "desktop: subscribe shows ok message in UI",
+      "ok": true,
+      "extra": "이미 구독 중이에요. 고마워요!"
+    },
+    {
+      "name": "desktop: sponsor modal opens",
+      "ok": true,
+      "extra": "스폰서·광고 문의"
+    },
+    {
+      "name": "desktop: sponsor inquiry submits + UI ok",
+      "ok": true,
+      "extra": "(200, {'ok': True, 'received': True, 'id': 'sp_mxx9vo7h_ce7f074595', 'mailto': 'buriburiyejun@gmail.com'}, '문의가 접수됐어요. 남겨 주신 이메일로 답장드릴게요.')"
+    },
+    {
+      "name": "desktop: sponsor form resets after submit",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: Escape closes sponsor modal",
+      "ok": true,
+      "extra": "True"
+    },
+    {
+      "name": "desktop: sponsor banner + footer links present",
+      "ok": true,
+      "extra": "{'banner': True, 'sponsorBtn': '스폰서·광고 문의', 'footNote': 'NameCraft · 원하는 스타일로 딱 맞는 이름을 짓는 무료 네이밍 스튜디오\\n만든 사람: 최예준 · 문의 buriburiyejun@gmail.com\\n이름의 상표권·도메인 취득 가능 여부는 직접 확인해 주세요.'}"
+    },
+    {
+      "name": "desktop: robots.txt HTTP 200 + content",
+      "ok": true,
+      "extra": "(200, 'User-agent: *\\nAllow: /\\nSitemap: https://yjun-namecraft.pages.dev/sitemap.xml\\n')"
+    },
+    {
+      "name": "desktop: sitemap.xml HTTP 200 + content",
+      "ok": true,
+      "extra": "(200, '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<urlset xmlns=\"http://www.sitemaps.org/sc')"
+    },
+    {
+      "name": "desktop: console errors == 0",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "desktop: page errors == 0",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "mobile: page HTTP 200",
+      "ok": true,
+      "extra": "200"
+    },
+    {
+      "name": "mobile: no horizontal overflow (initial)",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "mobile: iOS PWA banner visible with install hint",
+      "ok": true,
+      "extra": "{'z': 60, 'overlayZ': 80, 'bodyClass': True, 'rect': {'left': 12, 'right': 378, 'top': 772.5, 'bottom': 832}, 'vw': 390, 'vh': 844, 'btn': '📲 홈 화면에 추가'}"
+    },
+    {
+      "name": "mobile: PWA banner z-index below overlays (no overlap bug)",
+      "ok": true,
+      "extra": "{'z': 60, 'overlayZ': 80, 'bodyClass': True, 'rect': {'left': 12, 'right': 378, 'top': 772.5, 'bottom': 832}, 'vw': 390, 'vh': 844, 'btn': '📲 홈 화면에 추가'}"
+    },
+    {
+      "name": "mobile: footer note is not covered by PWA banner (body padding)",
+      "ok": true,
+      "extra": "{'bannerTop': 772.5, 'noteBottom': 729.90625, 'pad': '84px', 'ok': True}"
+    },
+    {
+      "name": "mobile: PWA banner dismisses + stores preference",
+      "ok": true,
+      "extra": "True"
+    },
+    {
+      "name": "mobile: example generates 8+ cards",
+      "ok": true,
+      "extra": "(10, 'ai')"
+    },
+    {
+      "name": "mobile: no horizontal overflow (results)",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "mobile: every result card fits viewport width",
+      "ok": true,
+      "extra": "True"
+    },
+    {
+      "name": "mobile: tap favorite saves + updates count",
+      "ok": true,
+      "extra": "냥캠"
+    },
+    {
+      "name": "mobile: tap copy copies the name",
+      "ok": true,
+      "extra": "('냥캠', '냥캠')"
+    },
+    {
+      "name": "mobile: favorites modal opens + fits viewport",
+      "ok": true,
+      "extra": "True"
+    },
+    {
+      "name": "mobile: clear favorites empties count",
+      "ok": true,
+      "extra": "True"
+    },
+    {
+      "name": "mobile: EN switch works without overflow",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "mobile: console errors == 0",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "mobile: page errors == 0",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "KV cleanup: all test keys deleted (sub + sponsor)",
+      "ok": true,
+      "extra": "{'cleanup': [{'key': 'sub:namecraft.qa+1797857374@example.com', 'delete_status': 200, 'success': True}, {'key': 'sponsor:sp_mxx9vo7h_ce7f074595', 'delete_status': 200, 'success': True}], 'left': []}"
+    }
+  ]
+}

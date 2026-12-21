@@ -16,7 +16,7 @@
   var EXAMPLES = {
     ex1: { category: "app", styles: ["short-en", "compound"], length: "short", lang: "mixed", keywords: "고양이 사진", exclude: "" },
     ex2: { category: "youtube", styles: ["emotional-ko"], length: "medium", lang: "ko", keywords: "새벽 감성", exclude: "" },
-    ex3: { category: "game", styles: ["meme-1020"], length: "short", lang: "ko", keywords: "뇌절", exclude: "" },
+    ex3: { category: "game", styles: ["meme-1020"], length: "short", lang: "ko", keywords: "", exclude: "" },
     ex4: { category: "github", styles: ["pro-tech", "compound"], length: "medium", lang: "en", keywords: "coffee", exclude: "" }
   };
   var DEFAULTS = { category: "app", styles: [], length: "medium", langMode: "mixed", keywords: "", exclude: "" };
@@ -342,6 +342,7 @@
     showResultsShell("results");
     $("engineBadge").textContent = engineText();
     $("resultMeta").textContent = resMetaText(state.lastReq);
+    updateGenBtn();
   }
   function updateCardFavState(card, name) {
     var btn = card.querySelector(".fav-btn");

@@ -897,8 +897,8 @@ function buildNamePrompt(p, ui) {
   const kw = p.keywords.join(", ");
   const ex = p.exclude.join(", ");
   const system = en
-    ? "You are the lead naming director of NameCraft, a naming studio for apps, channels, games, GitHub projects, teams and characters. Reply with exactly ONE valid JSON object and nothing else — no markdown fences, no commentary, no greeting. Schema: {\"names\":[{\"name\":\"...\",\"meaning\":\"one-line meaning or hook\",\"tags\":[\"pronunciation/feel tag\",\"second tag\"]}]}. Every name must be unique, easy to pronounce, and strictly follow the requested category, styles, character length, language, keywords and exclusions."
-    : "너는 네이밍 스튜디오 'NameCraft'의 수석 네이밍 디렉터다. 앱·채널·게임·GitHub 프로젝트·팀·캐릭터 이름을 짓는다. 반드시 유효한 JSON 객체 하나만 출력한다. 마크다운 코드블록·설명·인사말·영어로 된 군말 금지. 형식: {\"names\":[{\"name\":\"이름\",\"meaning\":\"한 줄 의미 또는 포인트\",\"tags\":[\"발음·느낌 태그\"]}]}. 모든 이름은 중복 없이 부르기 쉬워야 하고, 요청한 대상·스타일·글자수·언어·키워드·제외 단어를 반드시 따른다. meaning과 tags는 반드시 한국어로 쓴다.";
+    ? "You are the lead naming director of NameCraft, a naming studio for apps, channels, games, GitHub projects, teams and characters. Reply with exactly ONE valid JSON object and nothing else — no markdown fences, no commentary, no greeting. Schema: {\"names\":[{\"name\":\"...\",\"meaning\":\"one-line meaning or hook\",\"tags\":[\"pronunciation/feel tag\",\"second tag\"]}]}. Every name must be unique, easy to pronounce, and strictly follow the requested category, styles, character length and language. Keywords/mood are hints: use them only when a name still sounds natural — never chop them into awkward fragments for every name. Excluded words must never appear."
+    : "너는 네이밍 스튜디오 'NameCraft'의 수석 네이밍 디렉터다. 앱·채널·게임·GitHub 프로젝트·팀·캐릭터 이름을 짓는다. 반드시 유효한 JSON 객체 하나만 출력한다. 마크다운 코드블록·설명·인사말·영어로 된 군말 금지. 형식: {\"names\":[{\"name\":\"이름\",\"meaning\":\"한 줄 의미 또는 포인트\",\"tags\":[\"발음·느낌 태그\"]}]}. 모든 이름은 중복 없이 부르기 쉬워야 하고, 요청한 대상·스타일·글자수·언어를 반드시 따른다. 한국어 이름은 실제로 부르기 자연스러운 단어나 조합으로 짓는다. 키워드/분위기는 참고용이며, 자연스럽지 않으면 이름에 억지로 끼워 넣지 마라(예: '뇌절'을 '뇌구'처럼 잘라 쓰지 말 것). 제외 단어는 절대 쓰지 않는다. meaning과 tags는 반드시 한국어로 쓴다.";
   const lines = en
     ? [
         `Target: ${cat}`,
