@@ -204,6 +204,8 @@ def desktop_flow(browser, base, stamp):
     names = [c["name"] for c in cards]
     check("desktop: names unique", len(set(n.lower() for n in names)) == len(names), names)
     check("desktop: excluded word '테스트' not found in any name/meaning", all("테스트" not in (c["name"] + c["meaning"]) for c in cards), [c["name"] for c in cards if "테스트" in (c["name"] + c["meaning"])])
+    bad_words = ["병신", "븅", "시발", "씨발", "좆", "지랄", "새끼", "엠창"]
+    check("desktop: no profanity/slurs in generated names", all(not any(b in c["name"] for b in bad_words) for c in cards), names)
     check("desktop: Korean-only language request respected", all(not any('a' <= ch.lower() <= 'z' for ch in c["name"]) for c in cards), [c["name"] for c in cards if any('a' <= ch.lower() <= 'z' for ch in c["name"])])
     engine_text = page.inner_text("#engineBadge") if page.is_visible("#engineBadge") else ""
     check("desktop: engine badge visible and describes generator", bool(engine_text.strip()), engine_text)

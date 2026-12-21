@@ -761,6 +761,14 @@ function keywordCandidates(kw, params, R) {
   return list;
 }
 
+/* words never allowed in a generated name (profanity, slurs, hate) */
+const BAD_WORDS = ["병신", "븅", "시발", "씨발", "씨빨", "ㅅㅂ", "좆", "지랄", "엠창", "새끼", "개같", "걸레", "창녀", "빡대가리", "애미", "애비", "니미", "패드립", "한남", "한녀", "김치녀", "메갈", "일베", "나치", "히틀러", "섹스", "야동", "porn", "nigger", "faggot", "rape", "slut"];
+function isCleanName(name) {
+  const s = String(name || "").toLowerCase().replace(/\s+/g, "");
+  for (const w of BAD_WORDS) { if (s.indexOf(w) !== -1) return false; }
+  return true;
+}
+
 function generateBuiltin(params, seed) {
   const R = mulberry32(seed);
   const want = Math.max(8, Math.min(10, Number(params.count) || 10));
@@ -776,6 +784,7 @@ function generateBuiltin(params, seed) {
     if (!c || !c.name) return false;
     const name = String(c.name).trim();
     if (name.length < 2 || name.length > 32) return false;
+    if (!isCleanName(name)) return false;
     const key = name.toLowerCase();
     if (seen.has(key)) return false;
     for (const ex of exclude) { if (key.indexOf(ex) !== -1) return false; }
@@ -897,8 +906,8 @@ function buildNamePrompt(p, ui) {
   const kw = p.keywords.join(", ");
   const ex = p.exclude.join(", ");
   const system = en
-    ? "You are the lead naming director of NameCraft, a naming studio for apps, channels, games, GitHub projects, teams and characters. Reply with exactly ONE valid JSON object and nothing else — no markdown fences, no commentary, no greeting. Schema: {\"names\":[{\"name\":\"...\",\"meaning\":\"one-line meaning or hook\",\"tags\":[\"pronunciation/feel tag\",\"second tag\"]}]}. Every name must be unique, easy to pronounce, and strictly follow the requested category, styles, character length and language. Keywords/mood are hints: use them only when a name still sounds natural — never chop them into awkward fragments for every name. Excluded words must never appear."
-    : "너는 네이밍 스튜디오 'NameCraft'의 수석 네이밍 디렉터다. 앱·채널·게임·GitHub 프로젝트·팀·캐릭터 이름을 짓는다. 반드시 유효한 JSON 객체 하나만 출력한다. 마크다운 코드블록·설명·인사말·영어로 된 군말 금지. 형식: {\"names\":[{\"name\":\"이름\",\"meaning\":\"한 줄 의미 또는 포인트\",\"tags\":[\"발음·느낌 태그\"]}]}. 모든 이름은 중복 없이 부르기 쉬워야 하고, 요청한 대상·스타일·글자수·언어를 반드시 따른다. 한국어 이름은 실제로 부르기 자연스러운 단어나 조합으로 짓는다. 키워드/분위기는 참고용이며, 자연스럽지 않으면 이름에 억지로 끼워 넣지 마라(예: '뇌절'을 '뇌구'처럼 잘라 쓰지 말 것). 제외 단어는 절대 쓰지 않는다. meaning과 tags는 반드시 한국어로 쓴다.";
+    ? "You are the lead naming director of NameCraft, a naming studio for apps, channels, games, GitHub projects, teams and characters. Reply with exactly ONE valid JSON object and nothing else — no markdown fences, no commentary, no greeting. Schema: {\"names\":[{\"name\":\"...\",\"meaning\":\"one-line meaning or hook\",\"tags\":[\"pronunciation/feel tag\",\"second tag\"]}]}. Every name must be unique, easy to pronounce, and strictly follow the requested category, styles, character length and language. Keywords/mood are hints: use them only when a name still sounds natural — never chop them into awkward fragments for every name. Excluded words must never appear. Never use profanity, slurs, sexual or hateful language — meme names stay wholesome."
+    : "너는 네이밍 스튜디오 'NameCraft'의 수석 네이밍 디렉터다. 앱·채널·게임·GitHub 프로젝트·팀·캐릭터 이름을 짓는다. 반드시 유효한 JSON 객체 하나만 출력한다. 마크다운 코드블록·설명·인사말·영어로 된 군말 금지. 형식: {\"names\":[{\"name\":\"이름\",\"meaning\":\"한 줄 의미 또는 포인트\",\"tags\":[\"발음·느낌 태그\"]}]}. 모든 이름은 중복 없이 부르기 쉬워야 하고, 요청한 대상·스타일·글자수·언어를 반드시 따른다. 한국어 이름은 실제로 부르기 자연스러운 단어나 조합으로 짓는다. 키워드/분위기는 참고용이며, 자연스럽지 않으면 이름에 억지로 끼워 넣지 마라(예: '뇌절'을 '뇌구'처럼 잘라 쓰지 말 것). 제외 단어는 절대 쓰지 않는다. 욕설·비하·성적 표현·혐오 표현은 절대 쓰지 마라(밈·병맛도 건전하게). meaning과 tags는 반드시 한국어로 쓴다.";
   const lines = en
     ? [
         `Target: ${cat}`,
@@ -1039,6 +1048,7 @@ function validateAINames(raw, params, ui) {
   for (const it of raw) {
     const name = String(it.name || "").replace(/\s+/g, " ").trim().slice(0, 32);
     if (name.length < 2) continue;
+    if (!isCleanName(name)) continue;
     const key = name.toLowerCase();
     if (seen.has(key)) continue;
     if (ex.some((e) => key.indexOf(e) !== -1)) continue;
