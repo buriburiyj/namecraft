@@ -1,0 +1,412 @@
+{
+  "base": "https://yjun-namecraft.pages.dev/",
+  "time": "2026-12-22 08:18:35",
+  "email": "namecraft.qa.1222081746@example.com",
+  "passed": 78,
+  "total": 78,
+  "results": [
+    {
+      "name": "desktop: guest trial badge shows 체험 2/2 남음",
+      "ok": true,
+      "extra": "체험 2/2 남음"
+    },
+    {
+      "name": "desktop: header login button visible for guest",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: header user chip hidden for guest",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: guest generate #1 → 200 + names",
+      "ok": true,
+      "extra": "status=200"
+    },
+    {
+      "name": "desktop: badge after #1 = 체험 1/2 남음",
+      "ok": true,
+      "extra": "체험 1/2 남음"
+    },
+    {
+      "name": "desktop: guest generate #2 → 200",
+      "ok": true,
+      "extra": "status=200"
+    },
+    {
+      "name": "desktop: badge after #2 = 체험 0/2 남음",
+      "ok": true,
+      "extra": "체험 0/2 남음 · 로그인하기"
+    },
+    {
+      "name": "desktop: badge marked empty",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: 3rd generate click opens login modal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: 3rd generate makes no API call (gated client-side)",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "desktop: modal title is 로그인",
+      "ok": true,
+      "extra": "로그인"
+    },
+    {
+      "name": "desktop: modal one-line notice includes 영구 저장 & 무제한",
+      "ok": true,
+      "extra": "무료 체험을 다 썼어요 · 로그인하면 영구 저장 & 무제한 사용"
+    },
+    {
+      "name": "desktop: modal has email + password inputs",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: modal has signup tab",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: login modal screenshot saved",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: no horizontal overflow with modal open",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "desktop: login modal closes",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: guest copy-all allowed (toast)",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: guest clipboard holds names",
+      "ok": true,
+      "extra": "31"
+    },
+    {
+      "name": "desktop: guest favorite click opens login modal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: favorite gate notice = 로그인하면 영구 저장 & 무제한 사용",
+      "ok": true,
+      "extra": "로그인하면 영구 저장 & 무제한 사용"
+    },
+    {
+      "name": "desktop: guest favorite not added while logged out",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "desktop: guest .txt download click opens login modal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: guest favorites button opens login modal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: signup tab switches submit label",
+      "ok": true,
+      "extra": "가입하고 시작하기"
+    },
+    {
+      "name": "desktop: signup → 200 with token",
+      "ok": true,
+      "extra": "status=200"
+    },
+    {
+      "name": "desktop: modal closed after auth",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: header shows email prefix + logout",
+      "ok": true,
+      "extra": "namecraft.qa.…"
+    },
+    {
+      "name": "desktop: header login button hidden when logged in",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: trial badge hidden when logged in",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: logged-in generate → 200, unlimited",
+      "ok": true,
+      "extra": "status=200"
+    },
+    {
+      "name": "desktop: logged-in favorite increments fav count",
+      "ok": true,
+      "extra": "1"
+    },
+    {
+      "name": "desktop: favorites modal lists saved name",
+      "ok": true,
+      "extra": "1"
+    },
+    {
+      "name": "desktop: logged-in .txt download works",
+      "ok": true,
+      "extra": "namecraft-20261222.txt"
+    },
+    {
+      "name": "desktop: logout shows login button again",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: after logout trial badge visible (server count 0)",
+      "ok": true,
+      "extra": "체험 0/2 남음 · 로그인하기"
+    },
+    {
+      "name": "desktop: console errors 0",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "desktop: horizontal overflow 0",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "KV cleanup between viewports: trial:* test keys deleted",
+      "ok": true,
+      "extra": "[{'key': 'trial:generate:2026-12-22:24d77057397b8a2cb6a69cc9', 'status': 200, 'ok': True}] None"
+    },
+    {
+      "name": "mobile: guest trial badge shows 체험 2/2 남음",
+      "ok": true,
+      "extra": "체험 2/2 남음"
+    },
+    {
+      "name": "mobile: header login button visible for guest",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: header user chip hidden for guest",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: guest generate #1 → 200 + names",
+      "ok": true,
+      "extra": "status=200"
+    },
+    {
+      "name": "mobile: badge after #1 = 체험 1/2 남음",
+      "ok": true,
+      "extra": "체험 1/2 남음"
+    },
+    {
+      "name": "mobile: guest generate #2 → 200",
+      "ok": true,
+      "extra": "status=200"
+    },
+    {
+      "name": "mobile: badge after #2 = 체험 0/2 남음",
+      "ok": true,
+      "extra": "체험 0/2 남음 · 로그인하기"
+    },
+    {
+      "name": "mobile: badge marked empty",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: 3rd generate click opens login modal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: 3rd generate makes no API call (gated client-side)",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "mobile: modal title is 로그인",
+      "ok": true,
+      "extra": "로그인"
+    },
+    {
+      "name": "mobile: modal one-line notice includes 영구 저장 & 무제한",
+      "ok": true,
+      "extra": "무료 체험을 다 썼어요 · 로그인하면 영구 저장 & 무제한 사용"
+    },
+    {
+      "name": "mobile: modal has email + password inputs",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: modal has signup tab",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: login modal screenshot saved",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: no horizontal overflow with modal open",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "mobile: login modal closes",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: guest copy-all allowed (toast)",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: guest clipboard holds names",
+      "ok": true,
+      "extra": "29"
+    },
+    {
+      "name": "mobile: guest favorite click opens login modal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: favorite gate notice = 로그인하면 영구 저장 & 무제한 사용",
+      "ok": true,
+      "extra": "로그인하면 영구 저장 & 무제한 사용"
+    },
+    {
+      "name": "mobile: guest favorite not added while logged out",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "mobile: guest .txt download click opens login modal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: guest favorites button opens login modal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: login → 200 with token",
+      "ok": true,
+      "extra": "status=200"
+    },
+    {
+      "name": "mobile: modal closed after auth",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: header shows email prefix + logout",
+      "ok": true,
+      "extra": "hidden"
+    },
+    {
+      "name": "mobile: header login button hidden when logged in",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: trial badge hidden when logged in",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: logged-in generate → 200, unlimited",
+      "ok": true,
+      "extra": "status=200"
+    },
+    {
+      "name": "mobile: logged-in favorite increments fav count",
+      "ok": true,
+      "extra": "1"
+    },
+    {
+      "name": "mobile: favorites modal lists saved name",
+      "ok": true,
+      "extra": "1"
+    },
+    {
+      "name": "mobile: logged-in .txt download works",
+      "ok": true,
+      "extra": "namecraft-20261222.txt"
+    },
+    {
+      "name": "mobile: logout shows login button again",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: after logout trial badge visible (server count 0)",
+      "ok": true,
+      "extra": "체험 0/2 남음 · 로그인하기"
+    },
+    {
+      "name": "mobile: console errors 0",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "mobile: horizontal overflow 0",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "KV cleanup: every key created by this run deleted",
+      "ok": true,
+      "extra": "[{'key': 'trial:generate:2026-12-22:24d77057397b8a2cb6a69cc9', 'status': 200, 'ok': True}, {'key': 'user:namecraft.qa.1222081746@example.com', 'status': 200, 'ok': True}] None"
+    },
+    {
+      "name": "KV cleanup: KV keys equal pre-run state ([] if it started empty)",
+      "ok": true,
+      "extra": "before=[] after=[]"
+    }
+  ],
+  "kv_cleanup": [
+    {
+      "key": "trial:generate:2026-12-22:24d77057397b8a2cb6a69cc9",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "key": "user:namecraft.qa.1222081746@example.com",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "kv_before": []
+}

@@ -94,4 +94,5 @@ scripts/
   make_assets.py        # 아이콘·og-image 생성
   verify.py             # Playwright 실배포 검증 (데스크톱 1280×800 · 모바일 390×844)
   verify_auth.py        # 부분 로그인 게이트 실배포 검증 (+테스트 KV 정리)
+# 참고: verify.py는 게이트 도입 전 기준(비로그인 찜 가정)이라 찜·다운로드 항목은 verify_auth.py로 확인합니다.
 ```
