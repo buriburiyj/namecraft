@@ -1,5 +1,5 @@
 /* NameCraft service worker — app-shell offline cache */
-const CACHE = "yjun-namecraft-v1";
+const CACHE = "yjun-namecraft-v2";
 const SHELL = [
   "/",
   "/index.html",

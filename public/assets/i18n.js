@@ -3,13 +3,14 @@
   var RAW = {
     /* ---------- skip link / header ---------- */
     skip_link: ["본문으로 건너뛰기", "Skip to content"],
+    close_label: ["닫기", "Close"],
     yt_cta: ["▶ Yjun Lab", "▶ Yjun Lab"],
     fav_title: ["찜 보관함", "Saved names"],
     theme_label: ["테마 전환", "Toggle theme"],
     lang_label: ["언어 선택", "Choose language"],
 
     /* ---------- hero ---------- */
-    hero_badge: ["무료 · 로그인 없음 · 설치 없음", "Free · no login · no install"],
+    hero_badge: ["2회 무료 체험 · 설치 없음", "2 free tries · no install"],
     hero_title_1: ["원하는 스타일로 딱 맞는", "A name that fits"],
     hero_title_2: ["이름을 지어 드려요", "the style you want"],
     hero_sub: [
@@ -67,8 +68,8 @@
     gen_busy: ["이름 짓는 중…", "Naming…"],
     reset_btn: ["초기화", "Reset"],
     privacy_note: [
-      "로그인·결제 없음 · 입력한 내용은 이름을 짓는 데에만 쓰여요.",
-      "No login, no payment · your input is only used to generate names."
+      "체험 2회 무료 · 로그인하면 무제한·저장 · 입력한 내용은 이름을 짓는 데에만 쓰여요.",
+      "2 free tries · Sign in for unlimited use and saving · your input is only used to generate names."
     ],
 
     /* ---------- results ---------- */
@@ -81,6 +82,7 @@
     engine_builtin: ["⚙ 내장 엔진 · 즉시 생성", "⚙ Built-in engine · instant"],
     copy_all: ["전체 복사", "Copy all"],
     share_copy: ["공유 텍스트 복사", "Copy share text"],
+    download_txt: ["📥 .txt 다운로드", "📥 Download .txt"],
     gen_loading: ["이름을 짓고 있어요…", "Dreaming up names…"],
     gen_loading_sub: [
       "AI가 스타일과 글자수에 맞춰 고르는 중이에요.",
@@ -160,10 +162,46 @@
     toast_fav_removed: ["찜 보관함에서 뺐어요", "Removed from saved"],
     toast_fav_cleared: ["찜 보관함을 비웠어요", "Saved list cleared"],
     toast_fav_empty: ["복사할 이름이 없어요", "Nothing to copy yet"],
+    toast_downloaded: ["파일을 저장했어요", "File saved"],
 
     /* ---------- share text ---------- */
     share_head: ["✦ NameCraft가 지어준 이름", "✦ Names from NameCraft"],
-    share_foot: ["직접 뽑아보기 → https://yjun-namecraft.pages.dev/", "Try it yourself → https://yjun-namecraft.pages.dev/"]
+    share_foot: ["직접 뽑아보기 → https://yjun-namecraft.pages.dev/", "Try it yourself → https://yjun-namecraft.pages.dev/"],
+
+    /* ---------- auth + guest trial ---------- */
+    auth_login_btn: ["로그인", "Sign in"],
+    auth_logout_btn: ["로그아웃", "Sign out"],
+    auth_tab_login: ["로그인", "Sign in"],
+    auth_tab_signup: ["회원가입", "Sign up"],
+    auth_title_login: ["로그인", "Sign in"],
+    auth_title_signup: ["회원가입", "Create account"],
+    auth_submit_login: ["로그인하고 계속하기", "Sign in and continue"],
+    auth_submit_signup: ["가입하고 시작하기", "Sign up and start"],
+    auth_working: ["처리 중…", "Working…"],
+    auth_sub: ["로그인하면 영구 저장 & 무제한 사용", "Sign in for permanent saving & unlimited use"],
+    auth_sub_trial: ["무료 체험을 다 썼어요 · 로그인하면 영구 저장 & 무제한 사용", "You've used all free trial runs · Sign in for permanent saving & unlimited use"],
+    auth_email: ["이메일", "Email"],
+    auth_email_ph: ["you@example.com", "you@example.com"],
+    auth_password: ["비밀번호", "Password"],
+    auth_password_ph: ["6자 이상", "6+ characters"],
+    auth_note: [
+      "비밀번호는 암호화되어 저장돼요. 이메일은 로그인·보관함 용도로만 씁니다.",
+      "Your password is stored encrypted. Your email is used only for sign-in and your saved names."
+    ],
+    auth_err_email: ["이메일 형식을 확인해 주세요.", "Please check your email address."],
+    auth_err_short: ["비밀번호는 6자 이상이어야 해요.", "Password must be at least 6 characters."],
+    auth_err_password: ["비밀번호를 입력해 주세요.", "Please enter your password."],
+    auth_err_taken: ["이미 가입된 이메일이에요. 로그인으로 전환해 주세요.", "This email is already registered. Switch to Sign in."],
+    auth_err_bad: ["이메일 또는 비밀번호가 맞지 않아요.", "Email or password doesn't match."],
+    auth_err_rate: ["요청이 너무 잦아요. 잠시 후 다시 시도해 주세요.", "Too many requests. Please try again in a moment."],
+    auth_err_unavailable: ["로그인 기능을 준비 중이에요. 잠시 후 다시 시도해 주세요.", "Sign-in isn't ready yet. Please try again shortly."],
+    auth_err_network: ["연결에 실패했어요. 다시 시도해 주세요.", "Connection failed. Please try again."],
+    auth_err_generic: ["처리에 실패했어요. 다시 시도해 주세요.", "Something went wrong. Please try again."],
+    auth_toast_welcome: ["로그인 완료 · 이제 무제한으로 쓸 수 있어요", "Signed in · Unlimited use unlocked"],
+    auth_toast_logout: ["로그아웃됐어요", "Signed out"],
+    trial_badge: ["체험 {n}/{max} 남음", "Trial {n}/{max} left"],
+    trial_badge_empty: ["체험 0/{max} 남음 · 로그인하기", "Trial 0/{max} left · Sign in"],
+    trial_badge_aria: ["무료 체험 남은 횟수 · 로그인 열기", "Free trial runs left · open sign-in"]
   };
 
   var lang = "ko";

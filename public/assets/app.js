@@ -5,7 +5,9 @@
   var t = I18N.t;
   var SITE = "https://yjun-namecraft.pages.dev/";
   var SPONSOR_EMAIL = "buriburiyejun@gmail.com";
-  var STORE = { favs: "nc_favs", theme: "nc_theme", lang: "nc_lang", form: "nc_form", pwa: "nc_pwa_dismissed" };
+  var STORE = { favs: "nc_favs", theme: "nc_theme", lang: "nc_lang", form: "nc_form", pwa: "nc_pwa_dismissed", token: "nc_auth_token", trial: "nc_trial_cache" };
+  var DEFAULT_TRIAL = { generate: { limit: 2, used: 0, remaining: 2 } };
+  var AUTH_ERR_KEYS = { invalid_email: "auth_err_email", password_too_short: "auth_err_short", email_taken: "auth_err_taken", invalid_credentials: "auth_err_bad", rate_limited: "auth_err_rate", auth_not_configured: "auth_err_unavailable" };
   var PROVIDER_NAMES = { "workers-ai": "Workers AI", "kilo": "Kilo AI", "pollinations": "Pollinations", "ovh": "OVHcloud", "builtin": "Built-in" };
   var CAT_KEY = { app: "cat_app", youtube: "cat_youtube", game: "cat_game", github: "cat_github", team: "cat_team", free: "cat_free" };
   var STYLE_KEY = {
@@ -37,7 +39,11 @@
     loading: false,
     reqSeq: 0,
     favs: [],
-    pwaMode: null
+    pwaMode: null,
+    user: null,
+    token: null,
+    authBusy: false,
+    trial: { generate: { limit: 2, used: 0, remaining: 2 } }
   };
 
   function $(id) { return document.getElementById(id); }
@@ -125,6 +131,8 @@
     updatePwaText();
     if (state.results.length && !state.loading) renderResultsDOM();
     if (!$("favOverlay").hidden) renderFavList();
+    applyAuthTexts();
+    renderTrialBadge();
   }
 
   /* ================================================================ studio form */
@@ -187,6 +195,7 @@
     var hideActions = mode === "loading";
     $("copyAllBtn").hidden = hideActions || !state.results.length;
     $("shareCopyBtn").hidden = hideActions || !state.results.length;
+    if ($("downloadTxtBtn")) $("downloadTxtBtn").hidden = hideActions || !state.results.length;
     $("engineBadge").hidden = hideActions || !state.engine;
   }
   function setBusy(on) {
@@ -207,6 +216,7 @@
     } catch (_) {}
   }
   function generate() {
+    if (!state.user && trialRemaining() <= 0) { openAuth("trial_over", generate); return; }
     var req = {
       category: state.category,
       styles: state.styles.slice(),
@@ -230,7 +240,7 @@
     var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 34000);
     fetch("/api/generate", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(req),
       signal: ctrl ? ctrl.signal : undefined
     })
@@ -243,6 +253,14 @@
         if (mySeq !== state.reqSeq) return;
         setBusy(false);
         var d = out.data || {};
+        if (out.status === 403 && d.error === "login_required") {
+          applyTrialFromServer(d.trial ? { generate: d.trial } : null);
+          $("resultMeta").textContent = state.lastReq ? resMetaText(state.lastReq) : "";
+          $("resultsLoading").hidden = true;
+          if (!state.results.length) $("resultsSection").hidden = true;
+          openAuth("trial_over", generate);
+          return;
+        }
         if (out.status === 200 && d.ok && Array.isArray(d.names) && d.names.length >= 8) {
           state.results = d.names.map(function (n) {
             return { name: String(n.name || "").slice(0, 60), meaning: String(n.meaning || "").slice(0, 200), tags: Array.isArray(n.tags) ? n.tags.slice(0, 3).map(String) : [] };
@@ -250,6 +268,7 @@
           state.engine = d.engine || "builtin";
           state.provider = d.provider || "builtin";
           state.lastReq = req;
+          applyTrialFromServer(d.trial ? { generate: d.trial } : null);
           renderResultsDOM();
         } else {
           showError(d.error === "rate_limited" ? t("gen_rate") : t("gen_error"));
@@ -384,6 +403,7 @@
     if (!$("favOverlay").hidden) renderFavList();
   }
   function toggleFav(item) {
+    if (!state.user) { openAuth("sub", function () { toggleFav(item); }); return; }
     var idx = findFav(item.name);
     if (idx >= 0) {
       state.favs.splice(idx, 1);
@@ -427,6 +447,7 @@
     });
   }
   function openFavModal() {
+    if (!state.user) { openAuth("sub", openFavModal); return; }
     renderFavList();
     $("favOverlay").hidden = false;
     $("favClose").focus();
@@ -441,6 +462,34 @@
     });
     lines.push("", t("share_foot"));
     return lines.join("\n");
+  }
+  function buildTxtText() {
+    var lines = [t("share_head") + " (" + state.results.length + ")", ""];
+    state.results.forEach(function (it, i) {
+      lines.push((i + 1) + ". " + it.name + (it.meaning ? " — " + it.meaning : ""));
+      if (it.tags && it.tags.length) lines.push("   #" + it.tags.join(" #"));
+    });
+    lines.push("", t("share_foot"));
+    return lines.join("\n");
+  }
+  function downloadText(filename, text) {
+    try {
+      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (_) {} }, 900);
+      return true;
+    } catch (_) { return false; }
+  }
+  function downloadResultsTxt() {
+    if (!state.results.length) { showToast(t("toast_fav_empty")); return; }
+    var d = new Date();
+    var stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+    var ok = downloadText("namecraft-" + stamp + ".txt", buildTxtText());
+    showToast(ok ? t("toast_downloaded") : t("toast_copy_fail"));
   }
   function initResultActions() {
     $("resultsGrid").addEventListener("click", function (ev) {
@@ -472,6 +521,10 @@
       copyText(buildShareText()).then(function (ok) {
         showToast(ok ? t("toast_copied") : t("toast_copy_fail"));
       });
+    });
+    $("downloadTxtBtn").addEventListener("click", function () {
+      if (!requireLogin("sub", downloadResultsTxt)) return;
+      downloadResultsTxt();
     });
     $("retryBtn").addEventListener("click", function () { generate(); });
   }
@@ -699,6 +752,186 @@
     if (isIos) setTimeout(function () { showBanner("ios"); }, 1800);
   }
 
+  /* ================================================================ auth + guest trial */
+  var authMode = "login";
+  var authPending = null;
+  var authReason = "sub";
+
+  function normTrial(tr) {
+    var d = DEFAULT_TRIAL.generate;
+    if (!tr || typeof tr !== "object") return { limit: d.limit, used: d.used, remaining: d.remaining };
+    var limit = Math.max(0, Number(tr.limit) || 0);
+    var used = Math.max(0, Math.min(limit, Number(tr.used) || 0));
+    var remaining = tr.remaining != null ? Math.max(0, Math.min(limit, Number(tr.remaining) || 0)) : Math.max(0, limit - used);
+    return { limit: limit, used: used, remaining: remaining };
+  }
+  function loadTrialCache() {
+    var raw = loadJSON(STORE.trial, null);
+    if (raw && typeof raw === "object") state.trial.generate = normTrial(raw.generate);
+  }
+  function saveTrialCache() { saveJSON(STORE.trial, state.trial); }
+  function applyTrialFromServer(trial) {
+    if (trial && trial.generate) {
+      state.trial.generate = normTrial(trial.generate);
+      saveTrialCache();
+    }
+    renderTrialBadge();
+  }
+  function trialRemaining() { return Number(state.trial.generate.remaining) || 0; }
+  function renderTrialBadge() {
+    var badge = $("trialBadge");
+    if (!badge) return;
+    if (state.user) { badge.hidden = true; return; }
+    var tr = state.trial.generate;
+    badge.hidden = false;
+    badge.textContent = tr.remaining > 0 ? t("trial_badge", { n: tr.remaining, max: tr.limit }) : t("trial_badge_empty", { max: tr.limit });
+    badge.classList.toggle("is-empty", tr.remaining <= 0);
+    badge.setAttribute("aria-label", t("trial_badge_aria"));
+  }
+  function renderAuthUI() {
+    var loginBtn = $("authOpenBtn"), chip = $("userChip");
+    if (!loginBtn || !chip) return;
+    if (state.user && state.user.email) {
+      loginBtn.hidden = true;
+      chip.hidden = false;
+      var prefix = String(state.user.email).split("@")[0] || state.user.email;
+      if (prefix.length > 14) prefix = prefix.slice(0, 13) + "…";
+      $("userEmail").textContent = prefix;
+      $("userEmail").setAttribute("title", state.user.email);
+    } else {
+      loginBtn.hidden = false;
+      chip.hidden = true;
+    }
+    renderTrialBadge();
+  }
+  function authHeaders(extra) {
+    var h = extra || {};
+    if (state.token) h["Authorization"] = "Bearer " + state.token;
+    return h;
+  }
+  function refreshTrial() {
+    return fetch("/api/trial", { method: "GET", headers: authHeaders({}) })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }).catch(function () { return { status: r.status, data: {} }; }); })
+      .then(function (out) {
+        if (out.status === 200 && out.data && out.data.ok && out.data.guest !== false) applyTrialFromServer(out.data.trial);
+        return out;
+      })
+      .catch(function () { return null; });
+  }
+  function applyAuthTexts() {
+    if (!$("authOverlay")) return;
+    $("authTitle").textContent = t(authMode === "signup" ? "auth_title_signup" : "auth_title_login");
+    $("authSubmit").textContent = t(authMode === "signup" ? "auth_submit_signup" : "auth_submit_login");
+    $("authSub").textContent = t(authReason === "trial_over" ? "auth_sub_trial" : "auth_sub");
+    $("authClose").setAttribute("aria-label", t("close_label"));
+  }
+  function setAuthMode(mode) {
+    authMode = mode === "signup" ? "signup" : "login";
+    if (!$("authOverlay")) return;
+    $("authTabLogin").classList.toggle("active", authMode === "login");
+    $("authTabSignup").classList.toggle("active", authMode === "signup");
+    $("authTabLogin").setAttribute("aria-selected", authMode === "login" ? "true" : "false");
+    $("authTabSignup").setAttribute("aria-selected", authMode === "signup" ? "true" : "false");
+    $("authPassword").setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
+    $("authMsg").textContent = ""; $("authMsg").className = "form-msg";
+    applyAuthTexts();
+  }
+  function openAuth(reason, pending) {
+    authReason = reason || "sub";
+    authPending = typeof pending === "function" ? pending : null;
+    if (!$("authOverlay")) return;
+    $("authOverlay").hidden = false;
+    setAuthMode(authMode);
+    setTimeout(function () { try { $("authEmail").focus(); } catch (_) {} }, 30);
+  }
+  function hideAuth() { if ($("authOverlay")) $("authOverlay").hidden = true; }
+  function closeAuth() { hideAuth(); authPending = null; }
+  function submitAuth(ev) {
+    if (ev) ev.preventDefault();
+    if (state.authBusy) return;
+    var email = ($("authEmail").value || "").trim().toLowerCase();
+    var password = $("authPassword").value || "";
+    var msg = $("authMsg"), btn = $("authSubmit");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) { msg.textContent = t("auth_err_email"); msg.className = "form-msg err"; $("authEmail").focus(); return; }
+    if (!password) { msg.textContent = t("auth_err_password"); msg.className = "form-msg err"; $("authPassword").focus(); return; }
+    if (authMode === "signup" && password.length < 6) { msg.textContent = t("auth_err_short"); msg.className = "form-msg err"; $("authPassword").focus(); return; }
+    state.authBusy = true; btn.disabled = true; btn.textContent = t("auth_working");
+    msg.textContent = ""; msg.className = "form-msg";
+    var mode = authMode;
+    fetch(mode === "signup" ? "/api/auth/signup" : "/api/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }).catch(function () { return { status: r.status, data: {} }; }); })
+      .then(function (out) {
+        state.authBusy = false; btn.disabled = false; applyAuthTexts();
+        if (out.status === 200 && out.data && out.data.ok && out.data.token) {
+          state.token = out.data.token;
+          state.user = { email: out.data.email || email };
+          try { localStorage.setItem(STORE.token, state.token); } catch (_) {}
+          $("authPassword").value = "";
+          var fn = authPending; authPending = null;
+          hideAuth();
+          renderAuthUI();
+          refreshTrial();
+          showToast(t("auth_toast_welcome"));
+          if (fn) setTimeout(fn, 60);
+          return;
+        }
+        var code = out.data && out.data.error;
+        msg.textContent = t(AUTH_ERR_KEYS[code] || "auth_err_generic");
+        msg.className = "form-msg err";
+      })
+      .catch(function () {
+        state.authBusy = false; btn.disabled = false; applyAuthTexts();
+        msg.textContent = t("auth_err_network"); msg.className = "form-msg err";
+      });
+  }
+  function logout() {
+    var tok = state.token;
+    state.token = null; state.user = null;
+    try { localStorage.removeItem(STORE.token); } catch (_) {}
+    renderAuthUI();
+    showToast(t("auth_toast_logout"));
+    refreshTrial();
+    if (tok) fetch("/api/auth/logout", { method: "POST", headers: { "Authorization": "Bearer " + tok } }).catch(function () {});
+  }
+  function initAuth() {
+    loadTrialCache();
+    try { state.token = localStorage.getItem(STORE.token) || null; } catch (_) {}
+    $("authOpenBtn").addEventListener("click", function () { openAuth("sub", null); });
+    $("logoutBtn").addEventListener("click", logout);
+    $("authClose").addEventListener("click", closeAuth);
+    $("authOverlay").addEventListener("click", function (ev) { if (ev.target === $("authOverlay")) closeAuth(); });
+    $("authForm").addEventListener("submit", submitAuth);
+    $("authTabLogin").addEventListener("click", function () { setAuthMode("login"); });
+    $("authTabSignup").addEventListener("click", function () { setAuthMode("signup"); });
+    $("trialBadge").addEventListener("click", function () { openAuth("sub", null); });
+    renderAuthUI();
+    if (state.token) {
+      fetch("/api/auth/me", { headers: authHeaders({}) })
+        .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }).catch(function () { return { status: r.status, data: {} }; }); })
+        .then(function (out) {
+          if (out.status === 200 && out.data && out.data.ok) {
+            state.user = { email: out.data.email };
+          } else {
+            state.token = null; state.user = null;
+            try { localStorage.removeItem(STORE.token); } catch (_) {}
+          }
+          renderAuthUI();
+          if (!state.user) refreshTrial();
+        })
+        .catch(function () { renderAuthUI(); });
+    } else {
+      refreshTrial();
+    }
+  }
+  function requireLogin(reason, pending) {
+    if (state.user) return true;
+    openAuth(reason || "sub", pending || null);
+    return false;
+  }
+
   /* ================================================================ init */
   function init() {
     var params = new URLSearchParams(window.location.search);
@@ -784,12 +1017,14 @@
     initFavModal();
     initSubscribe();
     initSponsor();
+    initAuth();
     initPwa();
 
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") {
         if (!$("favOverlay").hidden) closeFavModal();
         if (!$("sponsorOverlay").hidden) $("sponsorOverlay").hidden = true;
+        if (!$("authOverlay").hidden) closeAuth();
       }
     });
 

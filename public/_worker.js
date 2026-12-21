@@ -8,6 +8,8 @@
  *                                3) Pollinations           text.pollinations.ai (keyless)
  *                                4) OVHcloud AI Endpoints  gpt-oss-120b (keyless)
  *                                5) Builtin syllable/root + style rule engine (always succeeds, instant)
+ * POST /api/auth/signup|login {email, password} · POST /api/auth/logout · GET /api/auth/me · GET /api/trial
+ *   → NAMECRAFT_KV user:<email> (PBKDF2-SHA256) + HMAC-SHA256 session token; guests: generate 2 per IP/day
  * POST /api/subscribe       {email, lang}                         → NAMECRAFT_KV sub:<email>
  * POST /api/sponsor-inquiry {company, email, area, message, lang} → NAMECRAFT_KV sponsor:<id>
  * GET  /api/health
@@ -65,8 +67,8 @@ function checkRate(ip, map, limit) {
 
 function preflight(origin) {
   const h = new Headers({
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   });
@@ -1063,6 +1065,238 @@ function validateAINames(raw, params, ui) {
   return out;
 }
 
+/* ================================================================== auth + guest trial
+ * POST /api/auth/signup {email, password} → user:<email> (PBKDF2-SHA256, never plaintext) + HMAC-SHA256 session token
+ * POST /api/auth/login  {email, password} → session token
+ * POST /api/auth/logout (Bearer)          → bumps pv (invalidates old tokens)
+ * GET  /api/auth/me     (Bearer)          → {ok, email}
+ * GET  /api/trial                         → guest trial counts (per IP hash, per KST day)
+ * Guests: generate 2 times; logged-in users are unlimited.
+ */
+const AUTH_ITER = 100000;
+const SESSION_TTL_SEC = 60 * 60 * 24 * 30; /* 30 days */
+const AUTH_RATE_LIMIT = 40;
+const authRateMap = new Map();
+const TRIAL_LIMITS = { generate: 2 };
+const TRIAL_TTL_SEC = 60 * 60 * 48;
+const trialMem = new Map();
+const textEnc = new TextEncoder();
+const textDec = new TextDecoder();
+
+function bytesToHex(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += bytes[i].toString(16).padStart(2, "0");
+  return s;
+}
+function hexToBytes(hex) {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  return out;
+}
+function b64urlEncode(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function b64urlEncodeText(str) { return b64urlEncode(textEnc.encode(str)); }
+function b64urlDecodeText(str) {
+  let s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  s += "=".repeat((4 - (s.length % 4)) % 4);
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return textDec.decode(bytes);
+}
+function constantTimeEqual(a, b) {
+  const x = String(a || ""), y = String(b || "");
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return diff === 0;
+}
+async function pbkdf2Hex(password, saltHex, iterations) {
+  const keyMaterial = await crypto.subtle.importKey("raw", textEnc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: hexToBytes(saltHex), iterations: iterations || AUTH_ITER, hash: "SHA-256" },
+    keyMaterial,
+    256
+  );
+  return bytesToHex(new Uint8Array(bits));
+}
+async function hmacSign(data, secret) {
+  const key = await crypto.subtle.importKey("raw", textEnc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, textEnc.encode(data));
+  return b64urlEncode(new Uint8Array(sig));
+}
+async function issueSessionToken(env, email, pv) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64urlEncodeText(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const payload = b64urlEncodeText(JSON.stringify({ sub: email, iat: now, exp: now + SESSION_TTL_SEC, pv: pv || 1 }));
+  const body = header + "." + payload;
+  const sig = await hmacSign(body, env.AUTH_SECRET);
+  return {
+    token: body + "." + sig,
+    expiresAt: new Date((now + SESSION_TTL_SEC) * 1000).toISOString()
+  };
+}
+async function verifySessionToken(env, token) {
+  if (!token || !env.AUTH_SECRET || !env.NAMECRAFT_KV) return null;
+  const parts = String(token).split(".");
+  if (parts.length !== 3) return null;
+  const expected = await hmacSign(parts[0] + "." + parts[1], env.AUTH_SECRET);
+  if (!constantTimeEqual(parts[2], expected)) return null;
+  let payload = null;
+  try { payload = JSON.parse(b64urlDecodeText(parts[1])); } catch (_) { return null; }
+  if (!payload || !payload.sub) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (!payload.exp || payload.exp < now) return null;
+  let user = null;
+  try { user = await env.NAMECRAFT_KV.get("user:" + payload.sub, "json"); } catch (_) { return null; }
+  if (!user || !user.email) return null;
+  if ((user.pv || 1) !== (payload.pv || 1)) return null;
+  return { email: user.email, user: user, payload: payload };
+}
+function bearerToken(request) {
+  const auth = request.headers.get("Authorization") || "";
+  if (!/^Bearer\s+/i.test(auth)) return "";
+  return auth.replace(/^Bearer\s+/i, "").trim();
+}
+async function authFromRequest(request, env) {
+  const token = bearerToken(request);
+  if (!token) return null;
+  try { return await verifySessionToken(env, token); } catch (_) { return null; }
+}
+function publicUser(user) {
+  return { email: user.email, createdAt: user.createdAt || null };
+}
+
+/* Guest trial: soft count per IP hash per KST day in KV. A key is written only after a successful
+ * guest response (at most 2+1 per IP/day), so KV daily writes stay small; isolate memory backs it up. */
+function kstDay() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+async function clientIpHash(env, ip) {
+  const buf = await crypto.subtle.digest("SHA-256", textEnc.encode("trial|" + (env.AUTH_SECRET || "namecraft") + "|" + ip));
+  return bytesToHex(new Uint8Array(buf)).slice(0, 24);
+}
+function publicTrial(t) { return { limit: t.limit, used: t.used, remaining: t.remaining }; }
+async function trialCheck(env, ip, kind) {
+  const limit = TRIAL_LIMITS[kind] || 0;
+  const day = kstDay();
+  const h = await clientIpHash(env, ip || "anon");
+  const key = "trial:" + kind + ":" + day + ":" + h;
+  const memKey = kind + ":" + day + ":" + h;
+  let used = 0;
+  let kvRead = false;
+  if (env.NAMECRAFT_KV) {
+    try { const rec = await env.NAMECRAFT_KV.get(key, "json"); kvRead = true; if (rec && Number(rec.count) > 0) used = Number(rec.count); } catch (_) {}
+  }
+  /* KV is the source of truth; isolate memory only backs it up when KV is unavailable. */
+  if (!kvRead) { const m = trialMem.get(memKey); if (m && m.count > used) used = m.count; }
+  used = Math.min(limit, used);
+  return { limit: limit, used: used, remaining: Math.max(0, limit - used), _key: key, _memKey: memKey };
+}
+async function trialCommit(env, state) {
+  const now = Date.now();
+  const nextUsed = Math.min(state.limit, state.used + 1);
+  trialMem.set(state._memKey, { count: nextUsed, ts: now });
+  if (trialMem.size > 400) {
+    for (const [k, v] of trialMem) { if (now - v.ts > TRIAL_TTL_SEC * 1000) trialMem.delete(k); }
+  }
+  if (env.NAMECRAFT_KV) {
+    try {
+      await env.NAMECRAFT_KV.put(state._key, JSON.stringify({ count: nextUsed, updatedAt: new Date(now).toISOString() }), { expirationTtl: TRIAL_TTL_SEC });
+    } catch (_) {}
+  }
+  return { limit: state.limit, used: nextUsed, remaining: Math.max(0, state.limit - nextUsed) };
+}
+
+async function handleSignup(request, env, origin) {
+  const parsed = await readJsonBody(request, 8192);
+  if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, origin);
+  const email = normalizeEmail(parsed.body.email);
+  const password = String(parsed.body.password == null ? "" : parsed.body.password);
+  if (!validEmail(email)) return json({ ok: false, error: "invalid_email" }, 400, origin);
+  if (password.length < 6) return json({ ok: false, error: "password_too_short" }, 400, origin);
+  if (password.length > 200) return json({ ok: false, error: "password_too_long" }, 400, origin);
+  const key = "user:" + email;
+  let existing = null;
+  try { existing = await env.NAMECRAFT_KV.get(key, "json"); } catch (_) {}
+  if (existing) return json({ ok: false, error: "email_taken" }, 409, origin);
+  const salt = randomHex(16);
+  const hash = await pbkdf2Hex(password, salt, AUTH_ITER);
+  const now = new Date().toISOString();
+  const record = { email: email, provider: "password", salt: salt, hash: hash, iter: AUTH_ITER, pv: 1, createdAt: now, updatedAt: now };
+  await env.NAMECRAFT_KV.put(key, JSON.stringify(record));
+  const session = await issueSessionToken(env, email, record.pv);
+  return json({ ok: true, email: email, token: session.token, expiresAt: session.expiresAt, user: publicUser(record) }, 200, origin);
+}
+async function handleLogin(request, env, origin) {
+  const parsed = await readJsonBody(request, 8192);
+  if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, origin);
+  const email = normalizeEmail(parsed.body.email);
+  const password = String(parsed.body.password == null ? "" : parsed.body.password);
+  if (!validEmail(email) || !password) return json({ ok: false, error: "invalid_credentials" }, 401, origin);
+  let user = null;
+  try { user = await env.NAMECRAFT_KV.get("user:" + email, "json"); } catch (_) {}
+  if (!user || !user.hash || !user.salt) return json({ ok: false, error: "invalid_credentials" }, 401, origin);
+  const hash = await pbkdf2Hex(password, user.salt, user.iter || AUTH_ITER);
+  if (!constantTimeEqual(hash, user.hash)) return json({ ok: false, error: "invalid_credentials" }, 401, origin);
+  const session = await issueSessionToken(env, email, user.pv || 1);
+  return json({ ok: true, email: email, token: session.token, expiresAt: session.expiresAt, user: publicUser(user) }, 200, origin);
+}
+async function handleLogout(request, env, origin) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+  const v = await authFromRequest(request, env);
+  if (v) {
+    const user = v.user;
+    user.pv = (user.pv || 1) + 1;
+    user.updatedAt = new Date().toISOString();
+    try { await env.NAMECRAFT_KV.put("user:" + user.email, JSON.stringify(user)); } catch (_) {}
+  }
+  return json({ ok: true }, 200, origin);
+}
+function authPreflight(origin) {
+  const h = new Headers({
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  });
+  if (origin) h.set("Access-Control-Allow-Origin", origin);
+  return new Response(null, { status: 204, headers: h });
+}
+async function handleAuthRoute(request, url, env, origin) {
+  const path = url.pathname;
+  if (request.method === "OPTIONS") return authPreflight(origin);
+  if (path === "/api/trial") {
+    if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+    const v = await authFromRequest(request, env);
+    if (v) return json({ ok: true, guest: false, unlimited: true, email: v.user.email }, 200, origin);
+    const ip = request.headers.get("CF-Connecting-IP") || "anon";
+    const trial = {};
+    for (const kind of Object.keys(TRIAL_LIMITS)) trial[kind] = publicTrial(await trialCheck(env, ip, kind));
+    return json({ ok: true, guest: true, trial: trial }, 200, origin);
+  }
+  if (path === "/api/auth/me") {
+    if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+    const v = await authFromRequest(request, env);
+    if (!v) return json({ ok: false, error: "unauthorized" }, 401, origin);
+    return json({ ok: true, email: v.user.email, user: publicUser(v.user) }, 200, origin);
+  }
+  if (path === "/api/auth/signup" || path === "/api/auth/login") {
+    if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+    if (!env.NAMECRAFT_KV) return json({ ok: false, error: "kv_not_bound" }, 500, origin);
+    if (!env.AUTH_SECRET) return json({ ok: false, error: "auth_not_configured" }, 503, origin);
+    const ip = request.headers.get("CF-Connecting-IP") || "anon";
+    if (!checkRate(ip, authRateMap, AUTH_RATE_LIMIT)) return json({ ok: false, error: "rate_limited" }, 429, origin);
+    return path === "/api/auth/signup" ? handleSignup(request, env, origin) : handleLogin(request, env, origin);
+  }
+  if (path === "/api/auth/logout") {
+    if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+    return handleLogout(request, env, origin);
+  }
+  return json({ ok: false, error: "not_found" }, 404, origin);
+}
+
 async function handleGenerate(request, env, origin) {
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
   const ip = request.headers.get("CF-Connecting-IP") || "anon";
@@ -1085,6 +1319,19 @@ async function handleGenerate(request, env, origin) {
   if (keywords.length === 1 && keywords[0].indexOf(" ") !== -1) keywords = keywords[0].split(/\s+/).filter(Boolean).slice(0, 4);
   const exclude = splitTokens(excludeRaw).map((x) => x.toLowerCase()).filter((x) => x.length >= 1 && x.length <= 20).slice(0, 12);
   const count = Math.max(8, Math.min(10, Number(body.count) || 10));
+
+  const user = await authFromRequest(request, env);
+  let trialState = null;
+  if (!user) {
+    trialState = await trialCheck(env, ip, "generate");
+    if (trialState.remaining <= 0) {
+      return json({
+        ok: false, error: "login_required",
+        message: ui === "en" ? "You've used all free trial runs. Sign in to keep generating without limits." : "무료 체험을 모두 사용했어요. 로그인하면 무제한으로 계속 뽑을 수 있어요.",
+        trial: publicTrial(trialState)
+      }, 403, origin);
+    }
+  }
 
   const params = { category, styles, length, lang, keywords, exclude, count, ui };
   const started = Date.now();
@@ -1160,6 +1407,7 @@ async function handleGenerate(request, env, origin) {
     if (engine === "ai") engine = "ai+builtin";
   }
 
+  const trialOut = trialState ? await trialCommit(env, trialState) : null;
   return json({
     ok: true,
     names: names.slice(0, count),
@@ -1168,6 +1416,7 @@ async function handleGenerate(request, env, origin) {
     provider,
     model,
     ms: Date.now() - started,
+    trial: trialOut || undefined,
     attempts: attempts.length ? attempts : undefined,
     echo: { category, styles, length, lang, keywords, exclude }
   }, 200, origin);
@@ -1271,10 +1520,15 @@ export default {
         kv_bound: !!(env && env.NAMECRAFT_KV),
         subscribe_configured: !!(env && env.NAMECRAFT_KV),
         sponsor_configured: !!(env && env.NAMECRAFT_KV),
+        auth_configured: !!(env && env.AUTH_SECRET && env.NAMECRAFT_KV),
+        trial_limits: TRIAL_LIMITS,
         sponsor_email: SPONSOR_EMAIL
       }, 200, origin);
     }
 
+    if (url.pathname.indexOf("/api/auth/") === 0 || url.pathname === "/api/trial") {
+      return handleAuthRoute(request, url, env, origin);
+    }
     if (url.pathname === "/api/generate") {
       if (request.method === "OPTIONS") return preflight(origin);
       return handleGenerate(request, env, origin);

@@ -290,6 +290,28 @@ html[data-theme="light"] .skeleton::after { background: linear-gradient(100deg, 
 /* ---------- toast ---------- */
 .toast { position: fixed; left: 50%; bottom: calc(96px + var(--safe-b)); transform: translateX(-50%); z-index: 120; max-width: calc(100% - 32px); padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--toast-bg); color: #f2f5ff; font-size: 13px; font-weight: 700; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
 
+/* ---------- auth button, user chip, trial badge, auth modal ---------- */
+.auth-btn { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 12px; border: 1px solid transparent; border-radius: 11px; background: var(--grad); color: #fff; font-size: 12.5px; font-weight: 800; white-space: nowrap; cursor: pointer; transition: filter 0.15s, transform 0.1s; }
+.auth-btn:hover { filter: brightness(1.06); }
+.auth-btn:active { transform: scale(0.97); }
+.auth-btn-ghost { background: transparent; border-color: var(--line); color: var(--text-soft); }
+.auth-btn-ghost:hover { border-color: var(--line-strong); color: var(--text); filter: none; }
+.user-chip { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.user-email { display: inline-block; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 800; color: var(--text-soft); }
+@media (max-width: 420px) { .auth-btn { padding: 0 9px; font-size: 11.5px; } .auth-btn-ghost { padding: 0 8px; } .user-email { max-width: 62px; } }
+.studio-top { display: flex; justify-content: flex-end; margin: -6px 0 10px; }
+.trial-badge { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text-soft); font-size: 12px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+.trial-badge::before { content: "✦"; font-size: 10px; color: var(--pink); }
+.trial-badge:hover { border-color: var(--line-strong); color: var(--text); }
+.trial-badge.is-empty { border-color: rgba(255, 107, 203, 0.55); color: var(--pink); }
+.auth-card { max-width: 420px; }
+.auth-sub { margin-bottom: 12px; }
+.auth-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--field); }
+.auth-tab { flex: 1; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; }
+.auth-tab.active { background: var(--grad); color: #fff; }
+.auth-form { margin: 0; }
+.modal-note { margin: 10px 0 0; font-size: 11.5px; color: var(--faint); line-height: 1.55; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

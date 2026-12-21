@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NameCraft — 원하는 스타일로 딱 맞는 이름을 지어주는 AI 네이밍 스튜디오</title>
-<meta name="description" content="앱·유튜브 채널·게임 닉네임·GitHub 프로젝트·팀·캐릭터 이름을 스타일과 글자수에 딱 맞게 10개씩 뽑아 주는 무료 AI 네이밍 스튜디오. 로그인·결제 없이 바로 사용.">
+<meta name="description" content="앱·유튜브 채널·게임 닉네임·GitHub 프로젝트·팀·캐릭터 이름을 스타일과 글자수에 딱 맞게 10개씩 뽑아 주는 무료 AI 네이밍 스튜디오. 가입 없이 2회 무료 체험, 로그인하면 무제한·저장.">
 <meta name="keywords" content="이름 짓기, 네이밍, AI 네이밍, 닉네임 생성기, 채널명 추천, 앱 이름, 프로젝트 이름, NameCraft">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#070a16">
@@ -27,7 +27,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NameCraft — 원하는 스타일로 딱 맞는 이름을 지어주는 AI 네이밍 스튜디오">
-<meta name="twitter:description" content="스타일과 글자수만 고르면 1회 10개. 무료, 로그인 없이 바로.">
+<meta name="twitter:description" content="스타일과 글자수만 고르면 1회 10개. 가입 없이 2회 무료 체험.">
 <meta name="twitter:image" content="https://yjun-namecraft.pages.dev/og-image.png">
 <meta name="twitter:image:alt" content="NameCraft — 원하는 스타일로 딱 맞는 이름">
 
@@ -74,6 +74,11 @@
         <button id="favOpen" class="icon-btn fav-open" type="button" data-i18n-aria="fav_title" aria-label="찜 보관함">
           <span aria-hidden="true">★</span><span id="favCount" class="fav-count">0</span>
         </button>
+        <button id="authOpenBtn" class="auth-btn" type="button" data-i18n="auth_login_btn">로그인</button>
+        <span id="userChip" class="user-chip" hidden>
+          <span id="userEmail" class="user-email"></span>
+          <button id="logoutBtn" class="auth-btn auth-btn-ghost" type="button" data-i18n="auth_logout_btn">로그아웃</button>
+        </span>
         <button id="themeToggle" class="icon-btn" type="button" data-i18n-aria="theme_label" aria-label="테마 전환"><span id="themeIcon" aria-hidden="true">☀️</span></button>
         <div class="lang-switch" role="group" aria-label="language" data-i18n-aria="lang_label">
           <button type="button" data-lang="ko">KO</button>
@@ -85,7 +90,7 @@
 
   <main class="wrap">
     <section class="hero">
-      <span class="hero-badge" data-i18n="hero_badge">무료 · 로그인 없음 · 설치 없음</span>
+      <span class="hero-badge" data-i18n="hero_badge">2회 무료 체험 · 설치 없음</span>
       <h1 class="hero-title">
         <span data-i18n="hero_title_1">원하는 스타일로 딱 맞는</span><br>
         <span class="grad" data-i18n="hero_title_2">이름을 지어 드려요</span>
@@ -108,6 +113,9 @@
     </section>
 
     <section id="studio" class="panel studio" aria-labelledby="studioTitle">
+      <div class="studio-top">
+        <button id="trialBadge" class="trial-badge" type="button" hidden>체험 2/2 남음</button>
+      </div>
       <h2 id="studioTitle" class="sr-only" data-i18n="studio_title">네이밍 스튜디오</h2>
       <form id="studioForm" novalidate>
         <fieldset class="field">
@@ -170,7 +178,7 @@
           <button id="genBtn" class="btn btn-primary btn-lg" type="submit"><span id="genBtnText" data-i18n="gen_btn">✨ 이름 10개 뽑기</span></button>
           <button id="resetBtn" class="btn btn-ghost" type="button" data-i18n="reset_btn">초기화</button>
         </div>
-        <p class="privacy-note" data-i18n="privacy_note">로그인·결제 없음 · 입력한 내용은 이름을 짓는 데에만 쓰여요.</p>
+        <p class="privacy-note" data-i18n="privacy_note">체험 2회 무료 · 로그인하면 무제한·저장 · 입력한 내용은 이름을 짓는 데에만 쓰여요.</p>
       </form>
     </section>
 
@@ -184,6 +192,7 @@
           <span id="engineBadge" class="engine-badge" hidden></span>
           <button id="copyAllBtn" class="btn btn-ghost btn-sm" type="button" hidden data-i18n="copy_all">전체 복사</button>
           <button id="shareCopyBtn" class="btn btn-secondary btn-sm" type="button" hidden data-i18n="share_copy">공유 텍스트 복사</button>
+          <button id="downloadTxtBtn" class="btn btn-secondary btn-sm" type="button" hidden data-i18n="download_txt">📥 .txt 다운로드</button>
         </div>
       </div>
 
@@ -281,6 +290,26 @@
     </form>
     <p id="spMsg" class="form-msg" role="status"></p>
     <a id="spMailto" class="mailto-link" href="mailto:buriburiyejun@gmail.com" data-i18n="sp_mailto">또는 buriburiyejun@gmail.com으로 메일 보내기</a>
+  </div>
+</div>
+
+<!-- Auth modal (email + password signup/login) -->
+<div id="authOverlay" class="overlay" hidden>
+  <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button id="authClose" class="icon-btn modal-close" type="button" data-i18n-aria="close_label" aria-label="닫기">✕</button>
+    <h2 id="authTitle">로그인</h2>
+    <p id="authSub" class="modal-desc auth-sub">로그인하면 영구 저장 &amp; 무제한 사용</p>
+    <div class="auth-tabs" role="tablist" aria-label="로그인 / 회원가입">
+      <button id="authTabLogin" class="auth-tab active" type="button" role="tab" aria-selected="true" data-mode="login" data-i18n="auth_tab_login">로그인</button>
+      <button id="authTabSignup" class="auth-tab" type="button" role="tab" aria-selected="false" data-mode="signup" data-i18n="auth_tab_signup">회원가입</button>
+    </div>
+    <form id="authForm" class="sp-form auth-form" novalidate>
+      <label><span data-i18n="auth_email">이메일</span><input id="authEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" data-i18n-ph="auth_email_ph" placeholder="you@example.com" required></label>
+      <label><span data-i18n="auth_password">비밀번호</span><input id="authPassword" type="password" autocomplete="current-password" maxlength="200" data-i18n-ph="auth_password_ph" placeholder="6자 이상" required></label>
+      <button id="authSubmit" class="btn btn-primary" type="submit">로그인</button>
+    </form>
+    <p id="authMsg" class="form-msg" role="status"></p>
+    <p class="modal-note" data-i18n="auth_note">비밀번호는 암호화되어 저장돼요. 이메일은 로그인·보관함 용도로만 씁니다.</p>
   </div>
 </div>
 
