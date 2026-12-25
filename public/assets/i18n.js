@@ -201,7 +201,14 @@
     auth_toast_logout: ["로그아웃됐어요", "Signed out"],
     trial_badge: ["체험 {n}/{max} 남음", "Trial {n}/{max} left"],
     trial_badge_empty: ["체험 0/{max} 남음 · 로그인하기", "Trial 0/{max} left · Sign in"],
-    trial_badge_aria: ["무료 체험 남은 횟수 · 로그인 열기", "Free trial runs left · open sign-in"]
+    trial_badge_aria: ["무료 체험 남은 횟수 · 로그인 열기", "Free trial runs left · open sign-in"],
+
+    /* ---------- VIP pass ---------- */
+    vip_chip_title: ["VIP 모드 · 광고·홍보 숨김 ({label})", "VIP mode · ads & promos hidden ({label})"],
+    vip_notice_invalid: ["VIP 링크를 찾을 수 없어요. 일반 모드로 계속 이용할 수 있어요.", "We couldn't find that VIP link. You can keep using the site in normal mode."],
+    vip_notice_used: ["이 VIP 링크는 이미 다른 기기에서 사용됐어요. 일반 모드로 계속 이용할 수 있어요.", "This VIP link was already claimed on another device. You can keep using the site in normal mode."],
+    vip_notice_expired: ["VIP 링크가 만료됐어요. 일반 모드로 계속 이용할 수 있어요.", "This VIP link has expired. You can keep using the site in normal mode."],
+    vip_notice_revoked: ["이 VIP 링크는 회수됐어요. 일반 모드로 계속 이용할 수 있어요.", "This VIP link was revoked. You can keep using the site in normal mode."]
   };
 
   var lang = "ko";

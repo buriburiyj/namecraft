@@ -1,5 +1,5 @@
 /* NameCraft service worker — app-shell offline cache */
-const CACHE = "yjun-namecraft-v2";
+const CACHE = "yjun-namecraft-v3";
 const SHELL = [
   "/",
   "/index.html",
@@ -32,12 +32,19 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+  /* admin console + VIP links (?vip= / vip_msg) are never cached or rewritten */
+  if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return;
+  if (url.searchParams.has("vip") || url.searchParams.has("vip_msg")) return;
 
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put("/index.html", copy)).catch(() => {});
+        /* VIP-clean documents are served with Cache-Control: private, no-store — never overwrite the guest shell */
+        const cc = (res.headers.get("Cache-Control") || "").toLowerCase();
+        if (res.ok && cc.indexOf("no-store") === -1 && cc.indexOf("private") === -1) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put("/index.html", copy)).catch(() => {});
+        }
         return res;
       }).catch(() => caches.match("/index.html").then((r) => r || caches.match("/")))
     );

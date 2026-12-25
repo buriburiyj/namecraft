@@ -43,7 +43,8 @@
     user: null,
     token: null,
     authBusy: false,
-    trial: { generate: { limit: 2, used: 0, remaining: 2 } }
+    trial: { generate: { limit: 2, used: 0, remaining: 2 } },
+    vip: { active: false, label: "" }
   };
 
   function $(id) { return document.getElementById(id); }
@@ -216,7 +217,7 @@
     } catch (_) {}
   }
   function generate() {
-    if (!state.user && trialRemaining() <= 0) { openAuth("trial_over", generate); return; }
+    if (!state.user && !isVipActive() && trialRemaining() <= 0) { openAuth("trial_over", generate); return; }
     var req = {
       category: state.category,
       styles: state.styles.slice(),
@@ -619,6 +620,7 @@
   /* ================================================================ sponsor modal */
   function initSponsor() {
     var overlay = $("sponsorOverlay");
+    if (!overlay) return; /* VIP mode: sponsor modal stripped server-side */
     function open() {
       overlay.hidden = false;
       $("spMsg").textContent = "";
@@ -752,6 +754,65 @@
     if (isIos) setTimeout(function () { showBanner("ios"); }, 1800);
   }
 
+  /* ================================================================ VIP pass (ad-free, promo-free, bypasses the guest trial gate) */
+  function isVipActive() { return !!(state.vip && state.vip.active); }
+  function vipMsgKey(code) {
+    return {
+      invalid: "vip_notice_invalid",
+      used: "vip_notice_used",
+      expired: "vip_notice_expired",
+      revoked: "vip_notice_revoked"
+    }[code] || "vip_notice_invalid";
+  }
+  var vipNoticeCode = "";
+  function applyVipUi() {
+    var serverOn = document.documentElement.classList.contains("vip-clean");
+    var on = isVipActive() || serverOn;
+    if (on) document.documentElement.classList.add("vip-clean");
+    var chip = $("vipChip");
+    if (chip) {
+      chip.hidden = !on;
+      if (on) chip.title = t("vip_chip_title", { label: state.vip.label || "VIP" });
+    }
+    var nb = $("vipNotice");
+    if (nb) {
+      if (vipNoticeCode) {
+        nb.textContent = t(vipMsgKey(vipNoticeCode));
+        nb.hidden = false;
+      } else if (!on) {
+        nb.hidden = true;
+      }
+    }
+    if (on) {
+      ["sponsorOverlay"].forEach(function (id) {
+        var n = $(id);
+        if (n) n.hidden = true;
+      });
+    }
+    renderTrialBadge();
+  }
+  function initVip() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("vip_msg");
+      if (code) {
+        vipNoticeCode = code;
+        params.delete("vip_msg");
+        var qs = params.toString();
+        window.history.replaceState(window.history.state, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+      }
+    } catch (_) {}
+    fetch("/api/vip/status", { cache: "no-store", credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.vip) state.vip = { active: true, label: d.label || "VIP" };
+        else if (document.documentElement.classList.contains("vip-clean")) state.vip = { active: true, label: "VIP" };
+        else state.vip = { active: false, label: "" };
+        applyVipUi();
+      })
+      .catch(function () { applyVipUi(); });
+  }
+
   /* ================================================================ auth + guest trial */
   var authMode = "login";
   var authPending = null;
@@ -781,7 +842,7 @@
   function renderTrialBadge() {
     var badge = $("trialBadge");
     if (!badge) return;
-    if (state.user) { badge.hidden = true; return; }
+    if (state.user || isVipActive()) { badge.hidden = true; return; }
     var tr = state.trial.generate;
     badge.hidden = false;
     badge.textContent = tr.remaining > 0 ? t("trial_badge", { n: tr.remaining, max: tr.limit }) : t("trial_badge_empty", { max: tr.limit });
@@ -1018,12 +1079,14 @@
     initSubscribe();
     initSponsor();
     initAuth();
+    initVip();
     initPwa();
 
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") {
         if (!$("favOverlay").hidden) closeFavModal();
-        if (!$("sponsorOverlay").hidden) $("sponsorOverlay").hidden = true;
+        var so = $("sponsorOverlay");
+        if (so && !so.hidden) so.hidden = true;
         if (!$("authOverlay").hidden) closeAuth();
       }
     });

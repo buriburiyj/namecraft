@@ -16,6 +16,20 @@
  * Everything else is served from static assets (index.html, assets, manifest, sw, icons, og-image).
  */
 
+import { createAdminSuite } from "./_lib/passkey-admin.js";
+
+/* Passkey admin + VIP invite links (reusable module public/_lib/passkey-admin.js) */
+const adminSuite = createAdminSuite({
+  siteName: "NameCraft",
+  rpId: "yjun-namecraft.pages.dev",
+  origin: "https://yjun-namecraft.pages.dev",
+  kvBinding: "NAMECRAFT_KV",
+  cookiePrefix: "nc",
+  setupTokenEnv: "ADMIN_SETUP_TOKEN",
+  secretEnvs: ["ADMIN_SESSION_SECRET", "AUTH_SECRET"],
+  vipPages: ["/", "/index.html"]
+});
+
 const ALLOWED = ["https://yjun-namecraft.pages.dev", "https://buriburiyj.github.io"];
 const LOCAL_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const SITE_URL = "https://yjun-namecraft.pages.dev/";
@@ -1271,6 +1285,8 @@ async function handleAuthRoute(request, url, env, origin) {
     if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
     const v = await authFromRequest(request, env);
     if (v) return json({ ok: true, guest: false, unlimited: true, email: v.user.email }, 200, origin);
+    const vip = await adminSuite.resolveVip(request, env);
+    if (vip.active) return json({ ok: true, guest: false, unlimited: true, vip: true }, 200, origin);
     const ip = request.headers.get("CF-Connecting-IP") || "anon";
     const trial = {};
     for (const kind of Object.keys(TRIAL_LIMITS)) trial[kind] = publicTrial(await trialCheck(env, ip, kind));
@@ -1323,8 +1339,10 @@ async function handleGenerate(request, env, origin) {
   const user = await authFromRequest(request, env);
   let trialState = null;
   if (!user) {
-    trialState = await trialCheck(env, ip, "generate");
-    if (trialState.remaining <= 0) {
+    const vip = await adminSuite.resolveVip(request, env);
+    if (vip.active) trialState = null;
+    else trialState = await trialCheck(env, ip, "generate");
+    if (trialState && trialState.remaining <= 0) {
       return json({
         ok: false, error: "login_required",
         message: ui === "en" ? "You've used all free trial runs. Sign in to keep generating without limits." : "무료 체험을 모두 사용했어요. 로그인하면 무제한으로 계속 뽑을 수 있어요.",
@@ -1510,6 +1528,12 @@ export default {
     const url = new URL(request.url);
     const origin = corsOrigin(request);
 
+    /* passkey admin + VIP invite links */
+    const adminApiRes = await adminSuite.handleApi(request, env, url);
+    if (adminApiRes) return adminApiRes;
+    const adminDocRes = await adminSuite.handleDocument(request, env, url);
+    if (adminDocRes) return adminDocRes;
+
     if (url.pathname === "/api/health") {
       return json({
         ok: true,
@@ -1522,7 +1546,9 @@ export default {
         sponsor_configured: !!(env && env.NAMECRAFT_KV),
         auth_configured: !!(env && env.AUTH_SECRET && env.NAMECRAFT_KV),
         trial_limits: TRIAL_LIMITS,
-        sponsor_email: SPONSOR_EMAIL
+        sponsor_email: SPONSOR_EMAIL,
+        admin_configured: !!(env && env.NAMECRAFT_KV && env.ADMIN_SETUP_TOKEN && (env.AUTH_SECRET || env.ADMIN_SESSION_SECRET)),
+        vip_configured: !!(env && env.NAMECRAFT_KV && (env.AUTH_SECRET || env.ADMIN_SESSION_SECRET))
       }, 200, origin);
     }
 

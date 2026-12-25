@@ -63,6 +63,7 @@
 <a class="skip-link" href="#studio" data-i18n="skip_link">본문으로 건너뛰기</a>
 
 <div id="app">
+  <div id="vipNotice" class="vip-notice" role="status" hidden></div>
   <header class="topbar">
     <div class="wrap topbar-in">
       <button id="brandHome" class="brand" type="button" aria-label="NameCraft home">
@@ -70,7 +71,8 @@
         <span class="brand-name">Name<b>Craft</b></span>
       </button>
       <div class="top-actions">
-        <a class="yt-chip" href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener" data-i18n="yt_cta">▶ Yjun Lab</a>
+        <span id="vipChip" class="vip-chip" hidden title="VIP">VIP</span>
+        <!--vip:promo--><a class="yt-chip" href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener" data-i18n="yt_cta" data-promo>▶ Yjun Lab</a><!--/vip:promo-->
         <button id="favOpen" class="icon-btn fav-open" type="button" data-i18n-aria="fav_title" aria-label="찜 보관함">
           <span aria-hidden="true">★</span><span id="favCount" class="fav-count">0</span>
         </button>
@@ -225,18 +227,18 @@
       <p id="subMsg" class="form-msg" role="status"></p>
     </section>
 
-    <section class="sponsor-banner">
+    <!--vip:promo--><section class="sponsor-banner" data-promo>
       <div class="sponsor-copy">
         <strong data-i18n="sponsor_banner_title">이 자리에 당신의 브랜드를</strong>
         <span data-i18n="sponsor_banner_desc">NameCraft 방문자에게 브랜드·서비스를 노출해 보세요.</span>
       </div>
       <button id="sponsorOpen" class="btn btn-secondary btn-sm" type="button" data-i18n="sponsor_banner_btn">스폰서 문의</button>
-    </section>
+    </section><!--/vip:promo-->
   </main>
 
   <footer class="footer">
     <div class="wrap">
-      <nav class="cross-promo" aria-label="Yjun Lab의 다른 서비스" data-i18n-aria="cross_more">
+      <!--vip:promo--><nav class="cross-promo" aria-label="Yjun Lab의 다른 서비스" data-i18n-aria="cross_more" data-promo>
         <span class="cross-promo-label" data-i18n="cross_more">Yjun Lab의 다른 서비스</span>
         <div class="cross-promo-chips">
           <a class="cross-chip" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai</a>
@@ -246,11 +248,11 @@
           <a class="cross-chip" href="https://yjun-hooklab.pages.dev/" target="_blank" rel="noopener">HookLab</a>
           <a class="cross-chip" href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener">▶ Yjun Lab</a>
         </div>
-      </nav>
-      <div class="foot-links">
+      </nav><!--/vip:promo-->
+      <!--vip:promo--><div class="foot-links" data-promo>
         <a href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener" data-i18n="yt_cta">▶ Yjun Lab</a>
         <button id="sponsorOpen2" class="btn btn-ghost btn-sm" type="button" data-i18n="sp_source_open">스폰서·광고 문의</button>
-      </div>
+      </div><!--/vip:promo-->
       <p class="foot-note"><span data-i18n="foot_note">NameCraft · 원하는 스타일로 딱 맞는 이름을 짓는 무료 네이밍 스튜디오</span><br><span data-i18n="foot_made">만든 사람: 최예준 · 문의 buriburiyejun@gmail.com</span><br><span data-i18n="foot_disclaimer">이름의 상표권·도메인 취득 가능 여부는 직접 확인해 주세요.</span></p>
     </div>
   </footer>
@@ -271,7 +273,7 @@
 </div>
 
 <!-- sponsor modal -->
-<div id="sponsorOverlay" class="overlay" hidden>
+<!--vip:promo--><div id="sponsorOverlay" class="overlay" hidden data-promo>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="spTitle">
     <button id="sponsorClose" class="icon-btn modal-close" type="button" aria-label="close">✕</button>
     <h2 id="spTitle" data-i18n="sp_title">스폰서·광고 문의</h2>
@@ -293,6 +295,8 @@
     <a id="spMailto" class="mailto-link" href="mailto:buriburiyejun@gmail.com" data-i18n="sp_mailto">또는 buriburiyejun@gmail.com으로 메일 보내기</a>
   </div>
 </div>
+
+<!--/vip:promo-->
 
 <!-- Auth modal (email + password signup/login) -->
 <div id="authOverlay" class="overlay" hidden>

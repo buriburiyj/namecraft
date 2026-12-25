@@ -5,6 +5,8 @@
   Permissions-Policy: geolocation=(), microphone=(), camera=()
 /api/*
   Cache-Control: no-store
+/admin/*
+  Cache-Control: public, max-age=0, must-revalidate
 /assets/*
   Cache-Control: public, max-age=0, must-revalidate
 /icons/*
